@@ -1,20 +1,31 @@
-const CACHE = "dar-hafs-v13";
+const CACHE = "dar-hafs-v14";
 const CORE = [
   "./",
   "./index.html",
+  "./app.js",
+  "./app.css",
   "./manifest.webmanifest",
+  "./logo.png",
   "./icon-192.png",
   "./icon-512.png",
-  "./logo.png",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(CORE))
+      .then((cache) =>
+        Promise.allSettled(
+          CORE.map((url) =>
+            fetch(url, { cache: "reload" }).then((res) => {
+              if (res && res.ok) return cache.put(url, res);
+              return null;
+            })
+          )
+        )
+      )
+      .catch(() => null)
       .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
   );
 });
 
@@ -24,8 +35,57 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+      .then(() =>
+        self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+          clients.forEach((client) => {
+            try {
+              client.postMessage({ type: "dar-hafs-updated", cache: CACHE });
+            } catch {
+              /* تجاهل */
+            }
+          });
+        })
+      )
   );
 });
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) {
+      cache.put("./index.html", res.clone());
+    }
+    return res;
+  } catch {
+    const cached = (await cache.match("./index.html")) || (await cache.match("./"));
+    if (cached && cached.status === 200) return cached;
+    return new Response(
+      `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>دار حفص</title>
+       <body style="font-family:system-ui;padding:24px;text-align:center">
+       <h2>لا يوجد اتصال بالإنترنت</h2>
+       <p>افتح التطبيق مرة واحدة مع اتصال حتى يعمل بعدها بدون إنترنت.</p>
+       <button onclick="location.reload()" style="padding:10px 18px;border-radius:10px;border:1px solid #3F6B3F;background:#3F6B3F;color:#fff">إعادة المحاولة</button>
+       </body></html>`,
+      { headers: { "Content-Type": "text/html; charset=utf-8" } }
+    );
+  }
+}
+
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((res) => {
+      if (res && res.ok) cache.put(request, res.clone());
+      return res;
+    })
+    .catch(() => null);
+  if (cached && cached.status === 200) return cached;
+  const res = await network;
+  if (res) return res;
+  return new Response("", { status: 504 });
+}
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -33,33 +93,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // صفحات التنقل: من الشبكة أولًا حتى تصل التحديثات، ومن الكاش عند انقطاع الإنترنت
   if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("./index.html", copy));
-          return res;
-        })
-        .catch(() =>
-          caches.match("./index.html").then((r) => r || caches.match("./"))
-        )
-    );
+    event.respondWith(networkFirst(req));
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then(
-      (hit) =>
-        hit ||
-        fetch(req)
-          .then((res) => {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(req, copy));
-            return res;
-          })
-          .catch(() => caches.match("./index.html"))
-    )
-  );
+  event.respondWith(staleWhileRevalidate(req));
 });

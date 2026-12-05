@@ -23,5 +23,63 @@
   </head>
   <body>
     <div id="root"></div>
+    <div
+      id="dh-boot-error"
+      style="display:none;position:fixed;inset:0;z-index:9999;background:#FBFBF6;color:#243024;font-family:Cairo,system-ui,sans-serif;padding:28px;text-align:center"
+    >
+      <img src="./logo.png" alt="" style="width:88px;height:88px;border-radius:999px;margin:24px auto 12px" />
+      <h2 style="margin:8px 0;font-size:18px">التطبيق لم يفتح بشكل صحيح</h2>
+      <p style="margin:8px 0;font-size:13px;color:#5b675b">اضغط الزر لإصلاح النسخة المحفوظة، بياناتك لن تُحذف.</p>
+      <button
+        onclick="window.dhRepair()"
+        style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#3F6B3F;color:#fff;font-size:14px"
+      >
+        إصلاح التطبيق
+      </button>
+      <p id="dh-boot-note" style="margin-top:14px;font-size:12px;color:#8a938a"></p>
+    </div>
+    <script>
+      (function () {
+        window.__dhBooted = false;
+        function show() {
+          if (window.__dhBooted) return;
+          var el = document.getElementById("dh-boot-error");
+          if (el) el.style.display = "block";
+        }
+        window.addEventListener("load", function () {
+          setTimeout(show, 6000);
+        });
+        window.dhRepair = function () {
+          var note = document.getElementById("dh-boot-note");
+          if (note) note.textContent = "جارٍ الإصلاح…";
+          var done = function () {
+            location.replace(location.pathname + "?repair=" + Date.now());
+          };
+          var jobs = [];
+          if (window.caches && caches.keys) {
+            jobs.push(
+              caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              })
+            );
+          }
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+            jobs.push(
+              navigator.serviceWorker.getRegistrations().then(function (rs) {
+                return Promise.all(rs.map(function (r) { return r.unregister(); }));
+              })
+            );
+          }
+          Promise.all(jobs).catch(function () {}).then(done);
+        };
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.addEventListener("message", function (event) {
+            if (event.data && event.data.type === "dar-hafs-updated" && !window.__dhBooted) {
+              location.reload();
+            }
+          });
+        }
+      })();
+    </script>
   </body>
 </html>
