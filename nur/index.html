@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="./logo.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#3F6B3F" />
+    <meta name="theme-color" content="#B78A2E" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="نور الدين" />
@@ -32,7 +32,7 @@
       <p style="margin:8px 0;font-size:13px;color:#5b675b">اضغط الزر لإصلاح النسخة المحفوظة، بياناتك لن تُحذف.</p>
       <button
         onclick="window.dhRepair()"
-        style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#3F6B3F;color:#fff;font-size:14px"
+        style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#B78A2E;color:#fff;font-size:14px"
       >
         إصلاح التطبيق
       </button>
@@ -74,7 +74,7 @@
         };
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.addEventListener("message", function (event) {
-            if (event.data && event.data.type === "dar-hafs-updated" && !window.__dhBooted) {
+            if (event.data && event.data.type === "nur-updated" && !window.__dhBooted) {
               location.reload();
             }
           });

@@ -1,4 +1,4 @@
-const CACHE = "dar-hafs-v14";
+const CACHE = "nur-v2";
 const CORE = [
   "./",
   "./index.html",
@@ -39,7 +39,7 @@ self.addEventListener("activate", (event) => {
         self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
           clients.forEach((client) => {
             try {
-              client.postMessage({ type: "dar-hafs-updated", cache: CACHE });
+              client.postMessage({ type: "nur-updated", cache: CACHE });
             } catch {
               /* تجاهل */
             }
@@ -61,11 +61,11 @@ async function networkFirst(request) {
     const cached = (await cache.match("./index.html")) || (await cache.match("./"));
     if (cached && cached.status === 200) return cached;
     return new Response(
-      `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>دار حفص</title>
+      `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>نور الدين</title>
        <body style="font-family:system-ui;padding:24px;text-align:center">
        <h2>لا يوجد اتصال بالإنترنت</h2>
        <p>افتح التطبيق مرة واحدة مع اتصال حتى يعمل بعدها بدون إنترنت.</p>
-       <button onclick="location.reload()" style="padding:10px 18px;border-radius:10px;border:1px solid #3F6B3F;background:#3F6B3F;color:#fff">إعادة المحاولة</button>
+       <button onclick="location.reload()" style="padding:10px 18px;border-radius:10px;border:1px solid #B78A2E;background:#B78A2E;color:#fff">إعادة المحاولة</button>
        </body></html>`,
       { headers: { "Content-Type": "text/html; charset=utf-8" } }
     );
