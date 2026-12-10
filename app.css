@@ -423,3 +423,11 @@ main .grid:has(> .dh-card > .text-center) > .dh-card:last-child:nth-child(odd){g
 .cu-mini:hover{background:#FAF5E8}
 .cu-sec-t{font-size:13px;font-weight:800;color:#1F4A38}
 .dark .cu-sec-t{color:#EDE6D2}
+
+/* v11.25: one brand at desktop, quiet cert actions, awards tile */
+@media (min-width:1024px){.dh-appbar-id{display:none}}
+.cu-btn{border-radius:11px;border:1px solid #EFE6CF;background:#fff;color:#1F4A38;font-weight:600}
+.cu-btn:hover{background:#FAF5E8}
+.cu-btn.pri{background:#1F4A38;border-color:#1F4A38;color:#fff}
+.cu-btn.pri:hover{background:#173A2C}
+.cu-btn.gold{background:#C9A227;border-color:#C9A227;color:#231D0A}
