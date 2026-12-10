@@ -431,3 +431,6 @@ main .grid:has(> .dh-card > .text-center) > .dh-card:last-child:nth-child(odd){g
 .cu-btn.pri{background:#1F4A38;border-color:#1F4A38;color:#fff}
 .cu-btn.pri:hover{background:#173A2C}
 .cu-btn.gold{background:#C9A227;border-color:#C9A227;color:#231D0A}
+
+/* v11.26: dashboard stat icons circular like the original */
+.dh-stat .dh-itile{border-radius:50%}
