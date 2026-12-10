@@ -41,3 +41,68 @@
 .dh-xscroll thead th{white-space:nowrap}
 .dh-xscroll thead th:first-child,.dh-xscroll tbody td:first-child{position:sticky;inset-inline-start:0;background:var(--color-card,#fff);z-index:2}
 .dh-xscroll thead th:first-child{z-index:3}
+/* v11.7 — unified modern dropdown (DhSelect) */
+.dh-sel{position:relative;display:block;width:100%;max-width:100%}
+.dh-sel-btn{display:flex;align-items:center;gap:.5rem;width:100%;height:47px;padding:0 .8rem;border:1px solid var(--color-border,#E6E2D8);border-radius:14px;background:var(--card,#fff);box-shadow:0 1px 2px rgba(31,41,26,.05);font-family:inherit;font-size:15px;line-height:1.2;color:var(--color-foreground,#2B2A26);text-align:start;cursor:pointer;transition:border-color .15s,box-shadow .15s;appearance:none}
+.dh-sel-btn:hover{border-color:var(--color-muted-foreground,#C9C3B2)}
+.dh-sel-btn[aria-expanded="true"]{border-color:var(--color-gold,#C9A227);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.dh-sel-btn:focus-visible{outline:none;border-color:var(--color-gold,#C9A227);box-shadow:0 0 0 3px rgba(201,162,39,.28)}
+.dh-sel-btn:disabled,.dh-sel-btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.dh-sel-txt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.dh-sel-lab{font-size:12px;line-height:1.2;font-weight:500;color:var(--color-muted-foreground,#8b8678)}
+.dh-sel-val{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh-sel-val.ph{color:var(--color-muted-foreground,#9a958a);font-weight:400}
+.dh-sel-chev{flex:none;width:17px;height:17px;color:var(--color-muted-foreground,#7d7869);transition:transform .18s ease}
+.dh-sel-btn[aria-expanded="true"] .dh-sel-chev{transform:rotate(180deg)}
+.dh-sel-panel{position:fixed;z-index:1200;background:var(--card,#fff);border:1px solid var(--color-border,#EDE9DF);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.10);padding:6px;overflow:auto;max-height:280px;animation:dhSelIn .14s ease-out;direction:inherit}
+@keyframes dhSelIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+.dh-sel-search{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.35rem;padding:.15rem .2rem .45rem;background:var(--card,#fff)}
+.dh-sel-mag{flex:none;width:16px;height:16px;color:var(--color-muted-foreground,#8b8678)}
+.dh-sel-search input{flex:1;min-width:0;height:36px;border:1px solid var(--color-border,#E6E2D8);border-radius:10px;padding:0 .6rem;font-family:inherit;font-size:14px;color:var(--color-foreground,#2B2A26);background:var(--color-background,#FCFBF7);outline:none}
+.dh-sel-search input:focus{border-color:var(--color-gold,#C9A227);box-shadow:0 0 0 3px rgba(201,162,39,.15)}
+.dh-sel-opt{display:flex;align-items:center;gap:.5rem;height:44px;padding:0 12px;border-radius:10px;font-size:14px;color:var(--color-foreground,#2B2A26);cursor:pointer;user-select:none}
+.dh-sel-opt-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh-sel-opt.act{background:rgba(201,162,39,.14)}
+.dh-sel-opt.on{background:rgba(201,162,39,.18);font-weight:600}
+.dh-sel-opt.on .dh-sel-check{opacity:1}
+.dh-sel-check{flex:none;width:16px;height:16px;color:var(--color-gold,#B08A1E);opacity:0}
+.dh-sel-empty{padding:.9rem .6rem;text-align:center;font-size:13px;color:var(--color-muted-foreground,#8b8678)}
+.dh-sel-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(20,24,16,.32);animation:dhSelFade .16s ease-out}
+@keyframes dhSelFade{from{opacity:0}to{opacity:1}}
+.dh-sel-sheet{position:fixed;inset-inline:0;bottom:0;z-index:1201;max-height:72vh;overflow:auto;padding:6px 8px calc(10px + env(safe-area-inset-bottom));background:var(--card,#fff);border-radius:20px 20px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.16);animation:dhSelUp .2s ease-out}
+@keyframes dhSelUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.dh-sel-grab{width:44px;height:4px;border-radius:99px;background:var(--color-border,#DDD8C8);margin:8px auto 8px}
+.dh-sel-sheet .dh-sel-opt{height:52px;font-size:15px}
+.dh-sel-sheet .dh-sel-search{background:var(--card,#fff)}
+
+/* v11.8 dialogs: centered card, fixed header, scrolling body, sticky footer, 48px fields */
+.dh-modal-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),.dh-modal-body .dh-sel-btn{min-height:48px}
+.dh-modal-body textarea{min-height:92px}
+.dh-modal-body>:last-child:has(button){position:sticky;bottom:-1rem;margin-bottom:-1rem;padding:.85rem 0 1rem;background:var(--card);border-top:1px solid var(--border)}
+.dh-modal-card{animation:dhModalIn .18s ease-out}
+@keyframes dhModalIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+
+/* v11.9 fixed top bar: page header sticks to the top of the viewport */
+.dh-pagehead{position:sticky;top:0;z-index:45;margin:-16px -12px 0;padding:18px 12px 14px;background:var(--background);border-bottom:1px solid rgba(31,58,42,.10);box-shadow:0 6px 16px -12px rgba(31,58,42,.28)}
+@media(min-width:640px){.dh-pagehead{margin:-24px -20px 0;padding:22px 20px 16px}}
+html.glass-mode .dh-pagehead{background:rgba(251,245,231,.97)!important;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border-bottom-color:rgba(201,162,39,.35)!important;box-shadow:0 8px 22px -14px rgba(122,96,40,.4)!important}
+@media print{.dh-pagehead{position:static;background:none!important;border:0;backdrop-filter:none!important}}
+
+/* v11.9 glass mode: visible tint + real blur */
+html.glass-mode{--dh-glass:1}
+html.glass-mode body{background-color:#FBF5E7!important;background-image:radial-gradient(1250px 900px at 14% -8%,rgba(201,162,39,.40) 0%,rgba(201,162,39,.16) 42%,rgba(201,162,39,0) 72%),radial-gradient(900px 700px at 86% 8%,rgba(214,182,90,.18) 0%,rgba(214,182,90,0) 62%),radial-gradient(820px 660px at 8% 106%,rgba(31,58,42,.07) 0%,rgba(31,58,42,0) 62%),linear-gradient(176deg,#FEFAF1 0%,#F8F0DC 58%,#FCF6E8 100%)!important;background-attachment:fixed!important}
+html.glass-mode .bg-background,html.glass-mode .dh-main,html.glass-mode main{background:transparent!important}
+html.glass-mode .sidebar-surface{background:color-mix(in oklab,var(--sidebar) 82%,transparent)!important;backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15)}
+html.glass-mode .bg-card{background:color-mix(in oklab,var(--card) 38%,transparent)!important;backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);border-color:color-mix(in oklab,var(--card) 78%,transparent)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.72),0 10px 30px rgba(122,96,40,.13)!important}
+html.glass-mode .dh-modal-card{background:color-mix(in oklab,var(--card) 80%,transparent)!important;backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.72),0 24px 60px rgba(122,96,40,.26)!important}
+html.glass-mode .dh-sel-panel,html.glass-mode .dh-sel-sheet{background:color-mix(in oklab,var(--card,#fff) 88%,transparent)!important;backdrop-filter:blur(20px) saturate(1.2)}
+html.glass-mode .dh-tile-ico{background:color-mix(in oklab,var(--card) 55%,transparent)!important}
+html.glass-mode .cu-win,html.glass-mode .cu-win .bg-card,html.glass-mode .cu-stagewrap{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+@media print{html.glass-mode .bg-card,html.glass-mode .dh-modal-card,html.glass-mode body{background:#fff!important;background-image:none!important;backdrop-filter:none!important}}
+
+/* v11.9 tiles + log composition */
+.dh-tile-ico{background-image:linear-gradient(140deg,color-mix(in oklab,var(--primary) 16%,transparent),color-mix(in oklab,var(--color-gold,#C9A227) 22%,transparent))!important;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--primary) 20%,transparent)}
+.group:hover .dh-tile-ico{background-image:none!important;background:var(--primary)!important;color:var(--primary-foreground)!important;box-shadow:0 8px 18px color-mix(in oklab,var(--primary) 32%,transparent)}
+.group:active .dh-tile-ico{transform:scale(.96)}
+.dh-log-body{min-height:196px}
+.dh-log-body>div{width:100%}

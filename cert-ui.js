@@ -30,6 +30,164 @@ const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); return 
 const add = (parent, ...kids) => { for (const k of kids.flat()) if (k != null && k !== false) parent.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); return parent; };
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const pct = (v) => `${Math.round(v * 10) / 10}%`;
+/* ── shared modern dropdown (DOM version, same classes as app.js DhSelect) ── */
+let dhOpenSel = null;
+function dhIcon(path, cls, sw) {
+  const holder = document.createElement('span');
+  holder.innerHTML = `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 2}" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+  return holder.firstChild;
+}
+function selDom({ value, options, onChange, placeholder = 'اختر…', disabled = false, style = '', className = '', label = '' }) {
+  const wrap = document.createElement('div');
+  wrap.className = 'dh-sel' + (className ? ' ' + className : '');
+  if (style) wrap.style.cssText = style;
+  let val = value == null ? '' : String(value);
+  let panel = null, backdrop = null, act = 0, q = '';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'dh-sel-btn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  if (disabled) btn.disabled = true;
+  const txt = document.createElement('span'); txt.className = 'dh-sel-txt';
+  if (label) { const l = document.createElement('span'); l.className = 'dh-sel-lab'; l.textContent = label; txt.appendChild(l); }
+  const valEl = document.createElement('span'); valEl.className = 'dh-sel-val';
+  txt.appendChild(valEl);
+  btn.append(dhIcon('m6 9 6 6 6-6', 'dh-sel-chev'), txt);
+  wrap.appendChild(btn);
+
+  const labelOf = (v) => { const o = options.find((x) => String(x[0]) === String(v)); return o ? o[1] : null; };
+  const paintVal = () => { const t = labelOf(val); valEl.textContent = t == null ? placeholder : t; valEl.classList.toggle('ph', t == null); };
+  paintVal();
+  const isPhone = () => window.matchMedia('(max-width:480px)').matches;
+  const filtered = () => { const s = q.trim(); return options.filter((o) => !s || String(o[1]).includes(s) || String(o[0]).includes(s)); };
+
+  function place() {
+    if (!panel || !panel.classList.contains('dh-sel-panel')) return;
+    const r = btn.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom - 14, above = r.top - 14;
+    const up = below < 220 && above > below;
+    panel.style.left = Math.round(r.left) + 'px';
+    panel.style.width = Math.round(r.width) + 'px';
+    panel.style.maxHeight = Math.round(Math.max(150, Math.min(280, up ? above : below))) + 'px';
+    if (up) { panel.style.top = 'auto'; panel.style.bottom = Math.round(window.innerHeight - r.top + 6) + 'px'; }
+    else { panel.style.bottom = 'auto'; panel.style.top = Math.round(r.bottom + 6) + 'px'; }
+  }
+  function onMove() {
+    if (!panel) return;
+    if (!document.body.contains(btn)) { shut(); return; }
+    const r = btn.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) { shut(); return; }
+    place();
+  }
+  function outside(e) {
+    if (!panel) return;
+    if (panel.contains(e.target) || btn.contains(e.target)) return;
+    shut();
+  }
+  function rowsFor(host) {
+    host.innerHTML = '';
+    const list = filtered();
+    if (!list.length) { const e = document.createElement('div'); e.className = 'dh-sel-empty'; e.textContent = 'لا توجد نتائج'; host.appendChild(e); return; }
+    list.forEach((o, i) => {
+      const row = document.createElement('div');
+      row.className = 'dh-sel-opt' + (String(o[0]) === val ? ' on' : '') + (i === act ? ' act' : '');
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', String(o[0]) === val ? 'true' : 'false');
+      const t = document.createElement('span'); t.className = 'dh-sel-opt-t'; t.textContent = o[1];
+      row.appendChild(t);
+      row.appendChild(dhIcon('m5 12 5 5L20 7', 'dh-sel-check', 2.5));
+      row.addEventListener('mouseenter', () => { act = i; });
+      row.addEventListener('click', () => pick(o[0]));
+      host.appendChild(row);
+    });
+  }
+  function onKey(e) {
+    if (!panel) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); open(); }
+      return;
+    }
+    const list = filtered();
+    const host = panel.querySelector('[role="listbox"]');
+    if (e.key === 'Escape') { e.preventDefault(); shut(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); act = Math.min(list.length - 1, act + 1); rowsFor(host); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); act = Math.max(0, act - 1); rowsFor(host); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (list[act]) pick(list[act][0]); }
+    else if (e.key === 'Tab') shut();
+  }
+  function pick(v) { val = String(v); paintVal(); shut(); onChange(val); }
+  function build() {
+    const searchable = options.length > 8;
+    let head = null;
+    if (searchable) {
+      head = document.createElement('div');
+      head.className = 'dh-sel-search';
+      const mag = document.createElement('span');
+      mag.innerHTML = '<svg class="dh-sel-mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+      const inp = document.createElement('input');
+      inp.placeholder = 'بحث…';
+      inp.setAttribute('aria-label', 'بحث');
+      inp.addEventListener('input', () => { q = inp.value; act = 0; rowsFor(listHost); });
+      inp.addEventListener('keydown', onKey);
+      head.append(mag.firstChild, inp);
+      head._inp = inp;
+    }
+    var listHost = document.createElement('div');
+    listHost.setAttribute('role', 'listbox');
+    if (isPhone()) {
+      backdrop = document.createElement('div');
+      backdrop.className = 'dh-sel-backdrop';
+      backdrop.addEventListener('click', shut);
+      panel = document.createElement('div');
+      panel.className = 'dh-sel-sheet';
+      const grab = document.createElement('div'); grab.className = 'dh-sel-grab';
+      panel.append(grab);
+      if (head) panel.append(head);
+      panel.append(listHost);
+      panel.addEventListener('click', (e) => e.stopPropagation());
+      backdrop.appendChild(panel);
+      document.body.appendChild(backdrop);
+    } else {
+      panel = document.createElement('div');
+      panel.className = 'dh-sel-panel';
+      if (head) panel.append(head);
+      panel.append(listHost);
+      document.body.appendChild(panel);
+      place();
+    }
+    rowsFor(listHost);
+    if (head && head._inp) setTimeout(() => { try { head._inp.focus({ preventScroll: true }); } catch (e) {} }, 20);
+  }
+  function closePanel() {
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+    panel = null; backdrop = null; q = '';
+    btn.setAttribute('aria-expanded', 'false');
+  }
+  function shut() {
+    document.removeEventListener('mousedown', outside, true);
+    window.removeEventListener('scroll', onMove, true);
+    window.removeEventListener('resize', onMove);
+    closePanel();
+    if (dhOpenSel === shut) dhOpenSel = null;
+  }
+  function open() {
+    if (disabled || panel) return;
+    if (dhOpenSel && dhOpenSel !== shut) dhOpenSel();
+    dhOpenSel = shut;
+    act = Math.max(0, options.findIndex((o) => String(o[0]) === val));
+    build();
+    btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('mousedown', outside, true);
+    window.addEventListener('scroll', onMove, true);
+    window.addEventListener('resize', onMove);
+  }
+  btn.addEventListener('click', () => { if (panel) shut(); else open(); });
+  btn.addEventListener('keydown', onKey);
+  wrap._close = shut;
+  return wrap;
+}
+
 
 const CSS = `
 .cu-root{font-family:'Noto Naskh Arabic',system-ui,sans-serif;color:var(--foreground,#2B2A26)}
@@ -258,9 +416,7 @@ export function mount(host, api) {
     const bar = el('div', { class: 'cu-bar' });
     const search = el('input', { class: 'cu-in', placeholder: 'بحث', value: S.search, style: 'max-width:16rem' });
     search.addEventListener('input', () => { S.search = search.value; paintCerts(); });
-    const per = el('select', { class: 'cu-sel', style: 'max-width:10rem' },
-      ...PERIODS.map(([v, l]) => el('option', { value: v, selected: S.period === v }, l)));
-    per.addEventListener('change', () => { S.period = per.value; paintCerts(); });
+    const per = selDom({ value: S.period, options: PERIODS.map(([v, l]) => [v, l]), onChange: (v) => { S.period = v; paintCerts(); }, style: 'max-width:10rem' });
     const zip = el('button', { class: 'cu-btn', onclick: zipAll }, 'تحميل كل الشهادات (ZIP)');
     zip.disabled = !S.certs.length;
     bar.append(search, per, zip);
@@ -714,12 +870,8 @@ export function mount(host, api) {
     }
     function dataTab() {
       const d = S.data;
-      const st = el('select', { class: 'cu-sel' }, el('option', { value: '' }, '— اختر —'),
-        ...students().map((s) => el('option', { value: s.id, selected: d.studentId === s.id }, s.name)));
-      st.addEventListener('change', () => { pushHistory(); d.studentId = st.value; d.name = st.value ? studentName(st.value) : d.name; paint(); });
-      const tch = el('select', { class: 'cu-sel' }, el('option', { value: '' }, '—'),
-        ...teachers().map((n) => el('option', { value: n, selected: d.teacher === n }, n)));
-      tch.addEventListener('change', () => { pushHistory(); d.teacher = tch.value; paint(); });
+      const st = selDom({ value: d.studentId || '', options: [['', '— اختر —'], ...students().map((s) => [s.id, s.name])], onChange: (v) => { pushHistory(); d.studentId = v; d.name = v ? studentName(v) : d.name; paint(); }, placeholder: '— اختر —' });
+      const tch = selDom({ value: d.teacher || '', options: [['', '—'], ...teachers().map((n) => [n, n])], onChange: (v) => { pushHistory(); d.teacher = v; paint(); }, placeholder: '—' });
       const fem = el('input', { type: 'checkbox', checked: d.gender === 'f' });
       fem.addEventListener('change', () => { pushHistory(); d.gender = fem.checked ? 'f' : 'm'; paint(); });
       panelBody.append(
@@ -738,28 +890,22 @@ export function mount(host, api) {
 
     function designTab() {
       const d = S.design;
-      const ori = el('select', { class: 'cu-sel' },
-        el('option', { value: 'landscape', selected: d.orientation === 'landscape' }, 'أفقي'),
-        el('option', { value: 'portrait', selected: d.orientation === 'portrait' }, 'رأسي'));
-      ori.addEventListener('change', () => {
+      const ori = selDom({ value: d.orientation, options: [['landscape', 'أفقي'], ['portrait', 'رأسي']], onChange: (v) => {
         pushHistory();
         const size = E.PAGE_SIZES[d.pageSize] || E.PAGE_SIZES.A4;
-        d.orientation = ori.value;
-        d.width = ori.value === 'portrait' ? size.height : size.width;
-        d.height = ori.value === 'portrait' ? size.width : size.height;
+        d.orientation = v;
+        d.width = v === 'portrait' ? size.height : size.width;
+        d.height = v === 'portrait' ? size.width : size.height;
         paint(); applyZoom(); selectPanel();
-      });
-      const sizeSel = el('select', { class: 'cu-sel' },
-        el('option', { value: 'A4', selected: d.pageSize === 'A4' }, 'A4'),
-        el('option', { value: 'A5', selected: d.pageSize === 'A5' }, 'A5'));
-      sizeSel.addEventListener('change', () => {
+      } });
+      const sizeSel = selDom({ value: d.pageSize, options: [['A4', 'A4'], ['A5', 'A5']], onChange: (v) => {
         pushHistory();
-        const s = E.PAGE_SIZES[sizeSel.value];
-        d.pageSize = sizeSel.value;
+        const s = E.PAGE_SIZES[v];
+        d.pageSize = v;
         d.width = d.orientation === 'portrait' ? s.height : s.width;
         d.height = d.orientation === 'portrait' ? s.width : s.height;
         paint(); applyZoom(); selectPanel();
-      });
+      } });
       const bg = el('input', { type: 'color', value: d.bg || '#FFFDF6', style: 'width:2.4rem;height:1.8rem;border:1px solid #D8D3C4;border-radius:.35rem;background:#fff' });
       bg.addEventListener('input', () => { d.bg = bg.value; bgTxt.value = bg.value; paint(); pushHistory(); });
       const bgTxt = el('input', { class: 'cu-in', value: d.bg || '#FFFDF6', dir: 'ltr' });
@@ -865,8 +1011,7 @@ export function mount(host, api) {
       if (e.type === 'text') {
         const ta = el('textarea', { class: 'cu-ta' }); ta.value = e.text || '';
         ta.addEventListener('input', () => { e.text = ta.value; paint(); pushHistory(); });
-        const fontSel = el('select', { class: 'cu-sel' }, ...FONT_CHOICES.map(([v, l]) => el('option', { value: E.FONTS[v], selected: e.font === E.FONTS[v] }, l)));
-        fontSel.addEventListener('change', () => { e.font = fontSel.value; paint(); pushHistory(); });
+        const fontSel = selDom({ value: e.font, options: FONT_CHOICES.map(([v, l]) => [E.FONTS[v], l]), onChange: (v) => { e.font = v; paint(); pushHistory(); } });
         const size = el('input', { class: 'cu-num', type: 'number', min: '8', max: '160', value: e.size, dir: 'ltr' });
         size.addEventListener('input', () => { e.size = Number(size.value) || 22; paint(); pushHistory(); });
         const lh = el('input', { class: 'cu-num', type: 'number', step: '0.1', min: '0.8', max: '3', value: e.lineHeight, dir: 'ltr' });
@@ -877,11 +1022,7 @@ export function mount(host, api) {
         bold.addEventListener('change', () => { e.bold = bold.checked; paint(); pushHistory(); });
         const italic = el('input', { type: 'checkbox', checked: !!e.italic });
         italic.addEventListener('change', () => { e.italic = italic.checked; paint(); pushHistory(); });
-        const alignSel = el('select', { class: 'cu-sel' },
-          el('option', { value: 'right', selected: e.align === 'right' }, 'يمين'),
-          el('option', { value: 'center', selected: e.align === 'center' }, 'وسط'),
-          el('option', { value: 'left', selected: e.align === 'left' }, 'يسار'));
-        alignSel.addEventListener('change', () => { e.align = alignSel.value; paint(); pushHistory(); });
+        const alignSel = selDom({ value: e.align, options: [['right', 'يمين'], ['center', 'وسط'], ['left', 'يسار']], onChange: (v) => { e.align = v; paint(); pushHistory(); } });
         const col = el('input', { type: 'color', value: e.color || '#2B2A26', style: 'width:2.2rem;height:1.7rem;border:1px solid #D8D3C4;border-radius:.35rem;background:#fff' });
         col.addEventListener('input', () => { e.color = col.value; hex.value = col.value; paint(); pushHistory(); });
         const hex = el('input', { class: 'cu-in', value: e.color || '#2B2A26', dir: 'ltr' });
@@ -946,9 +1087,7 @@ export function mount(host, api) {
       if (results.length) { paintResults(); return; }
       const ach = el('input', { class: 'cu-in', value: base.achievement });
       ach.addEventListener('input', () => { base.achievement = ach.value; });
-      const tch = el('select', { class: 'cu-sel' }, el('option', { value: '' }, '—'),
-        ...teachers().map((n) => el('option', { value: n, selected: base.teacher === n }, n)));
-      tch.addEventListener('change', () => { base.teacher = tch.value; });
+      const tch = selDom({ value: base.teacher || '', options: [['', '—'], ...teachers().map((n) => [n, n])], onChange: (v) => { base.teacher = v; }, placeholder: '—' });
       const count = el('span', { text: `المحدد: ${picked.size}` });
       const all = el('button', { class: 'cu-mini' });
       const allLabel = () => (students().length && picked.size === students().length ? 'إلغاء الكل' : 'تحديد الكل');
