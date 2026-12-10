@@ -106,3 +106,6 @@ html.glass-mode .cu-win,html.glass-mode .cu-win .bg-card,html.glass-mode .cu-sta
 .group:active .dh-tile-ico{transform:scale(.96)}
 .dh-log-body{min-height:196px}
 .dh-log-body>div{width:100%}
+
+.dh-settings{grid-template-columns:minmax(0,1fr);min-width:0}
+.dh-settings>*{min-width:0}

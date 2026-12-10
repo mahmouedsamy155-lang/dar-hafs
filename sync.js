@@ -301,8 +301,7 @@
     signOut: function () { signOut(false); },
     syncNow: syncNow,
     isConfigured: function () { return !!CLIENT_ID; },
-    owner: OWNER,
-    __test: { merge: merge, recTs: recTs, tombstonesFrom: tombstonesFrom, idsOf: idsOf }
+    owner: OWNER
   };
 
   setTimeout(function () { loadGis().catch(function () {}); }, 1500);
