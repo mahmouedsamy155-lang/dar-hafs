@@ -1,9 +1,9 @@
 /* v11.10 motion system: shared timings with the other app.
-   hold 90ms · fast 180ms · base 220ms · slow 260ms · cubic-bezier(0.22,0.61,0.36,1)
+   hold 90ms · fast 180ms · base 220ms · slow 260ms · cubic-bezier(0.2,0.8,0.2,1)
    Data commits first: this file only animates what React already rendered.
    Rows are matched by parent + index, because React rebuilds the row nodes. */
 (function () {
-  var EASE = "cubic-bezier(0.22, 0.61, 0.36, 1)";
+  var EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
   var HOLD = 90, FAST = 180, BASE = 220, SLOW = 260;
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
