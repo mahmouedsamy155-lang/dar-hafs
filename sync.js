@@ -1,8 +1,11 @@
-/* v11.11 Google sign-in + Drive appDataFolder sync for دار حفص.
+/* v11.14 Google sign-in + Drive appDataFolder sync for دار حفص.
    - token lives in memory + sessionStorage only (never localStorage)
    - file: appDataFolder / dar-hafs.json
    - merge on updatedAt with a device id: pull, merge, push
-   - locked to one account; everything degrades when offline or signed out */
+   - locked to one account; everything degrades when offline or signed out
+   - automatic: debounced push after a local change, silent restore on open,
+     pull + merge when the tab comes back; a push always follows a pull and a
+     device with nothing local never pushes blind */
 (function () {
   var CLIENT_ID = "904244623439-abc7dkgrc8kmcj3km5e9rk0vtn6btpmk.apps.googleusercontent.com";
   var SCOPE = "openid email profile https://www.googleapis.com/auth/drive.appdata";
@@ -12,8 +15,13 @@
   var TKEY = "dh_gtoken";
   var IDSKEY = "dh_sync_ids";
   var DEVKEY = "dh_sync_device";
+  var AUTOKEY = "dh_sync_auto";
   var DRIVE = "https://www.googleapis.com/drive/v3";
   var UPLOAD = "https://www.googleapis.com/upload/drive/v3";
+  var PUSH_DELAY = 2500;
+  var RETRY_DELAY = 45000;
+  var FOCUS_GAP = 20000;
+  var HEARTBEAT = 5 * 60 * 1000;
 
   var state = { status: "signed-out", email: "", name: "", lastSync: null, busy: false, error: "", note: "" };
   var listeners = [];
@@ -21,6 +29,13 @@
   var tokenClient = null;
   var gisPromise = null;
   var timer = null;
+  var pushTimer = null;
+  var retryTimer = null;
+  var restoring = false;
+  var inSync = false;
+  var dirty = false;
+  var pulledThisSession = false;
+  var lastFocusSync = 0;
 
   function emit() {
     listeners.slice().forEach(function (fn) { try { fn(state); } catch (e) {} });
@@ -41,6 +56,15 @@
   }
 
   function store() { return window.__dhStore || null; }
+
+  function autoOn() { try { return localStorage.getItem(AUTOKEY) === "1"; } catch (e) { return false; } }
+  function setAuto(v) { try { v ? localStorage.setItem(AUTOKEY, "1") : localStorage.removeItem(AUTOKEY); } catch (e) {} }
+
+  function countRecords(data) {
+    var n = 0;
+    Object.keys(data || {}).forEach(function (t) { if (data[t] && data[t].length) n += data[t].length; });
+    return n;
+  }
 
   function loadGis() {
     if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
@@ -222,52 +246,116 @@
     return out;
   }
 
-  function doSync(opts) {
+  /* one pass: pull, merge, push. A push always comes after a pull, and a
+     device with no local records never pushes on its own. */
+  async function doSync(opts) {
+    opts = opts || {};
+    var interactive = opts.interactive !== false;
     var st = store();
-    if (!st) return Promise.reject(new Error("التطبيق لسه بيحمّل"));
-    if (state.status !== "signed-in") return Promise.reject(new Error("سجّل الدخول بجوجل الأول"));
-    if (navigator.onLine === false) return Promise.reject(new Error("مفيش إنترنت دلوقتي. المزامنة هتكمل لما الاتصال يرجع."));
-    if (state.busy) return Promise.resolve(state);
-    set({ busy: true, error: "" });
-    return Promise.resolve()
-      .then(function () { return readToken() || requestToken(true); })
-      .then(function () { return st.backup(); })
-      .then(function (localBackup) {
-        var beforeJson = JSON.stringify(localBackup.data || {});
-        var lastIds = readIds();
-        var tombLocal = tombstonesFrom(localBackup.data || {}, lastIds);
-        return findFile()
-          .then(function (f) {
-            if (!f) return { remote: null, id: null };
-            return downloadFile(f.id).then(function (remote) { return { remote: remote, id: f.id }; });
-          })
-          .then(function (got) {
-            var merged = merge(localBackup, got.remote, tombLocal);
-            var body = JSON.stringify(merged);
-            var changed = JSON.stringify(merged.data || {}) !== beforeJson;
-            return st.restore(merged)
-              .then(function () { return uploadFile(got.id, body); })
-              .then(function () { writeIds(idsOf(merged.data)); merged.__changed = changed; return merged; });
-          });
-      })
-      .then(function (merged) {
-        set({ busy: false, lastSync: new Date().toISOString(), error: "" });
-        try { window.dispatchEvent(new CustomEvent("dh-sync-done", { detail: { updatedAt: merged.updatedAt } })); } catch (e) {}
-        if (opts && opts.reload) {
-          try { window.dispatchEvent(new Event("dh-data-reload")); } catch (e) {}
-          if (merged && merged.__changed) setTimeout(function () { try { location.reload(); } catch (e) {} }, 700);
-        }
+    if (!st) throw new Error("التطبيق لسه بيحمّل");
+    if (state.status !== "signed-in") throw new Error("سجّل الدخول بجوجل الأول");
+    if (navigator.onLine === false) throw new Error("مفيش إنترنت دلوقتي. المزامنة هتكمل لما الاتصال يرجع.");
+    if (state.busy) return state;
+    set({ busy: true, error: "", note: "" });
+    inSync = true;
+    try {
+      if (!readToken()) {
+        if (!interactive) throw new Error("NO_TOKEN");
+        await requestToken(true);
+      }
+      var localBackup = await st.backup();
+      var beforeJson = JSON.stringify((localBackup && localBackup.data) || {});
+      var lastIds = readIds();
+      var tombLocal = tombstonesFrom((localBackup && localBackup.data) || {}, lastIds);
+      var localCount = countRecords(localBackup && localBackup.data);
+      var f = await findFile();
+      var remote = null, id = null;
+      if (f) { pulledThisSession = true; remote = await downloadFile(f.id); id = f.id; }
+      if (localCount === 0 && !remote) {
+        set({ busy: false, note: "" });
         return state;
-      })
-      .catch(function (e) {
-        set({ busy: false, error: (e && e.message) || "تعذرت المزامنة" });
-        throw e;
-      });
+      }
+      var merged = merge(localBackup, remote, tombLocal);
+      var changed = JSON.stringify(merged.data || {}) !== beforeJson;
+      await st.restore(merged);
+      await uploadFile(id, JSON.stringify(merged));
+      writeIds(idsOf(merged.data));
+      dirty = false;
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      set({ busy: false, lastSync: new Date().toISOString(), error: "", note: "" });
+      try { window.dispatchEvent(new CustomEvent("dh-sync-done", { detail: { updatedAt: merged.updatedAt } })); } catch (e) {}
+      if (opts.reload) {
+        try { window.dispatchEvent(new Event("dh-data-reload")); } catch (e) {}
+        if (changed) setTimeout(function () { try { location.reload(); } catch (e) {} }, 700);
+      } else if (changed) {
+        try { window.dispatchEvent(new Event("dh-data-reload")); } catch (e) {}
+      }
+      return state;
+    } catch (e) {
+      var msg = (e && e.message) || "تعذرت المزامنة";
+      if (interactive) {
+        set({ busy: false, error: msg, note: "" });
+      } else if (msg === "NO_TOKEN") {
+        set({ busy: false, error: "", note: "جلسة جوجل خلصت. اضغط «الدخول بجوجل» عشان المزامنة ترجع." });
+      } else {
+        set({ busy: false, error: "", note: "لسه فيه تغييرات ما اتزامنتش، هنحاول تاني لوحدنا." });
+      }
+      throw e;
+    } finally {
+      inSync = false;
+    }
+  }
+
+  function scheduleRetry() {
+    if (retryTimer) return;
+    retryTimer = setTimeout(function () {
+      retryTimer = null;
+      if (dirty && state.status === "signed-in") schedulePush();
+    }, RETRY_DELAY);
+  }
+
+  function schedulePush() {
+    if (state.status !== "signed-in") return;
+    if (navigator.onLine === false) return;
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () {
+      pushTimer = null;
+      if (!dirty) return;
+      if (state.status !== "signed-in") return;
+      if (state.busy) { schedulePush(); return; }
+      doSync({ interactive: false }).catch(function () { scheduleRetry(); });
+    }, PUSH_DELAY);
+  }
+
+  function onLocalChange() {
+    if (inSync) return;
+    dirty = true;
+    schedulePush();
+  }
+
+  function startHeartbeat() {
+    if (timer) return;
+    timer = setInterval(function () {
+      if (document.visibilityState === "visible" && state.status === "signed-in") {
+        doSync({ interactive: false }).catch(function () {});
+      }
+    }, HEARTBEAT);
+  }
+
+  function pullOnReturn() {
+    if (state.status !== "signed-in" || state.busy) return;
+    if (Date.now() - lastFocusSync < FOCUS_GAP) return;
+    lastFocusSync = Date.now();
+    doSync({ interactive: false }).catch(function () {});
   }
 
   function signOut(silent) {
     writeToken(null);
     if (timer) { clearInterval(timer); timer = null; }
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    dirty = false;
+    setAuto(false);
     set({ status: "signed-out", email: "", name: "", lastSync: null, busy: false, error: silent ? "" : "", note: "" });
   }
 
@@ -282,8 +370,9 @@
           set({ status: "signed-out", busy: false, email: "", name: "", error: "الحساب ده (" + email + ") مش حساب الدار. سجّل الدخول بحساب " + OWNER });
           return state;
         }
-        set({ status: "signed-in", email: email, name: me.name || "", busy: false });
-        if (!timer) timer = setInterval(function () { if (document.visibilityState === "visible") doSync().catch(function () {}); }, 5 * 60 * 1000);
+        setAuto(true);
+        set({ status: "signed-in", email: email, name: me.name || "", busy: false, note: "" });
+        startHeartbeat();
         return doSync({ reload: false }).catch(function () { return state; });
       })
       .catch(function (e) {
@@ -293,6 +382,28 @@
   }
 
   function syncNow() { return doSync({ reload: true }).catch(function () { return state; }); }
+
+  /* comes back on its own when the device already signed in before */
+  function autoRestore() {
+    if (state.status === "signed-in" || restoring) return;
+    if (!autoOn()) return;
+    restoring = true;
+    var hadToken = !!readToken();
+    var p = hadToken ? Promise.resolve() : requestToken(true).catch(function () { return null; });
+    p.then(function () {
+      if (!readToken()) { set({ note: "سجّل الدخول بجوجل عشان المزامنة ترجع." }); return null; }
+      return whoAmI();
+    }).then(function (me) {
+      if (!me) return;
+      var email = (me && me.email) || "";
+      if (email.toLowerCase() !== OWNER) { writeToken(null); setAuto(false); return; }
+      set({ status: "signed-in", email: email, name: me.name || "", note: "" });
+      startHeartbeat();
+      return doSync({ interactive: false }).catch(function () {});
+    }).catch(function () {
+      if (!readToken()) set({ note: "سجّل الدخول بجوجل عشان المزامنة ترجع." });
+    }).then(function () { restoring = false; });
+  }
 
   window.dhSync = {
     get: function () { return state; },
@@ -304,12 +415,22 @@
     owner: OWNER
   };
 
-  setTimeout(function () { loadGis().catch(function () {}); }, 1500);
+  window.addEventListener("dh-data-changed", onLocalChange);
 
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible" && state.status === "signed-in") doSync().catch(function () {});
+    if (document.visibilityState === "visible") pullOnReturn();
   });
+  window.addEventListener("focus", function () { pullOnReturn(); });
   window.addEventListener("online", function () {
-    if (state.status === "signed-in") doSync().catch(function () {});
+    if (state.status === "signed-in") schedulePush();
   });
+
+  setTimeout(function () { loadGis().catch(function () {}); }, 1500);
+
+  var tries = 0;
+  (function waitStore() {
+    if (store()) { autoRestore(); return; }
+    if (++tries > 120) return;
+    setTimeout(waitStore, 100);
+  })();
 })();
