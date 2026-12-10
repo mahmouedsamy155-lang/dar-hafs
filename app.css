@@ -434,3 +434,15 @@ main .grid:has(> .dh-card > .text-center) > .dh-card:last-child:nth-child(odd){g
 
 /* v11.26: dashboard stat icons circular like the original */
 .dh-stat .dh-itile{border-radius:50%}
+
+/* v11.27: one spacing scale, one radius, motion */
+main .dh-card{border-radius:22px}
+main .dh-pagehead{margin-bottom:18px}
+main .dh-card + .dh-card{margin-top:12px}
+main .dh-chip{min-height:26px;display:inline-flex;align-items:center}
+main .dh-btn{min-height:40px}
+@keyframes dhToastIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes dhSheetIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.dh-toast{animation:dhToastIn .22s cubic-bezier(.2,.8,.2,1) both}
+[role="dialog"],.dh-sheet,.dh-modal,.dh-win{animation:dhSheetIn .24s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){main > div,.dh-toast,[role="dialog"],.dh-sheet,.dh-modal,.dh-win{animation:none}}
