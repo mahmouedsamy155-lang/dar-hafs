@@ -446,3 +446,10 @@ main .dh-btn{min-height:40px}
 .dh-toast{animation:dhToastIn .22s cubic-bezier(.2,.8,.2,1) both}
 [role="dialog"],.dh-sheet,.dh-modal,.dh-win{animation:dhSheetIn .24s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){main > div,.dh-toast,[role="dialog"],.dh-sheet,.dh-modal,.dh-win{animation:none}}
+
+/* v11.28: focus ring, row rhythm, quiet hovers */
+main :focus-visible{outline:2px solid #C9A227;outline-offset:2px}
+main .space-y-2 > .dh-att-row{margin-top:0}
+main .dh-att-row + .dh-att-row{margin-top:8px}
+main .dh-btn:active{transform:scale(.985)}
+main table tbody tr{transition:background .12s ease}
