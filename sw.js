@@ -1,4 +1,4 @@
-const CACHE = "dar-hafs-v18";
+const CACHE = "dar-hafs-v19";
 const CORE = [
   "./",
   "./index.html",
@@ -89,6 +89,18 @@ async function staleWhileRevalidate(request) {
   return new Response("", { status: 504 });
 }
 
+async function networkFirstAsset(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) cache.put(request, res.clone());
+    return res;
+  } catch {
+    const hit = await cache.match(request);
+    return hit || new Response("", { status: 504 });
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -100,5 +112,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (/\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(networkFirstAsset(req));
+    return;
+  }
   event.respondWith(staleWhileRevalidate(req));
 });

@@ -35,6 +35,7 @@
   }
 
   document.addEventListener("pointerdown", function (e) {
+    try {
     ctx = null; save = null;
     var btn = e.target && e.target.closest ? e.target.closest("button,a") : null;
     var row = rowOf(btn);
@@ -90,6 +91,7 @@
     } else {
       save = { index: idx, top: rect.top, at: Date.now() };
     }
+    } catch (err) {}
   }, true);
 
   function ghost(c) {
@@ -134,6 +136,7 @@
   }
 
   var obs = new MutationObserver(function (muts) {
+    try {
     var removed = false, changed = false, i, j;
     for (i = 0; i < muts.length; i++) {
       var m = muts[i];
@@ -144,6 +147,7 @@
     if (!changed) return;
 
     if (save && Date.now() - save.at < 1500) { var s = save; save = null; settleRow(s); }
+    } catch (err) {}
   });
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();

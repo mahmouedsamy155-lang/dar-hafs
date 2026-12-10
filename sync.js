@@ -77,17 +77,19 @@
     return loadGis().then(function () {
       return new Promise(function (resolve, reject) {
         var settled = false;
+        var retried = false;
         function done(resp) {
           if (settled) return;
           settled = true;
           if (!resp || resp.error) { reject(new Error(resp && resp.error === "access_denied" ? "تم إلغاء تسجيل الدخول" : "تعذر تسجيل الدخول بجوجل")); return; }
           var ok = true;
           try { ok = google.accounts.oauth2.hasGrantedAllScopes(resp, SCOPE_LIST[0], SCOPE_LIST[1], SCOPE_LIST[2], SCOPE_LIST[3]); } catch (e) { ok = true; }
-          if (!ok && !resp.__retried) {
-            resp.__retried = true;
+          if (!ok && !retried) {
+            retried = true;
             try { tokenClient.requestAccessToken({ prompt: "consent" }); return; } catch (e) {}
           }
           if (!ok) { reject(new Error("جوجل مدّتش صلاحية Drive. جرّب تسجيل الدخول تاني ووافق على كل الصلاحيات.")); return; }
+          try { console.info("[dh-sync] token received, scope=" + (resp.scope || "")); } catch (e) {}
           writeToken({ access_token: resp.access_token, expires_at: Date.now() + (Number(resp.expires_in || 3600) - 60) * 1000, scope: resp.scope || SCOPE });
           resolve(token);
         }
@@ -95,6 +97,7 @@
           tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: CLIENT_ID,
             scope: SCOPE,
+            ux_mode: "popup",
             callback: done,
             error_callback: function (err) {
               if (settled) return;
@@ -103,6 +106,7 @@
               var msg = t === "popup_closed" ? "اتقفلت نافذة تسجيل الدخول قبل ما تكمّل."
                 : t === "popup_failed_to_open" ? "المتصفح منع فتح نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة وجرّب تاني."
                 : "تعذر تسجيل الدخول بجوجل" + (t ? " (" + t + ")" : "");
+              try { console.warn("[dh-sync] sign-in error:", t || "unknown"); } catch (e) {}
               reject(new Error(msg));
             }
           });
@@ -280,7 +284,7 @@
         }
         set({ status: "signed-in", email: email, name: me.name || "", busy: false });
         if (!timer) timer = setInterval(function () { if (document.visibilityState === "visible") doSync().catch(function () {}); }, 5 * 60 * 1000);
-        return doSync({ reload: true }).catch(function () { return state; });
+        return doSync({ reload: false }).catch(function () { return state; });
       })
       .catch(function (e) {
         set({ busy: false, error: (e && e.message) || "تعذر تسجيل الدخول" });
@@ -300,6 +304,8 @@
     owner: OWNER,
     __test: { merge: merge, recTs: recTs, tombstonesFrom: tombstonesFrom, idsOf: idsOf }
   };
+
+  setTimeout(function () { loadGis().catch(function () {}); }, 1500);
 
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible" && state.status === "signed-in") doSync().catch(function () {});
