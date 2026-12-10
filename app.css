@@ -453,3 +453,22 @@ main .space-y-2 > .dh-att-row{margin-top:0}
 main .dh-att-row + .dh-att-row{margin-top:8px}
 main .dh-btn:active{transform:scale(.985)}
 main table tbody tr{transition:background .12s ease}
+
+/* v11.29: one motion system */
+:root{--dh-ease:cubic-bezier(.2,.8,.2,1);--dh-fast:180ms;--dh-mid:240ms;--dh-slow:320ms}
+@keyframes dhFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dhPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+main > div{animation:dhFadeUp var(--dh-slow) var(--dh-ease) both}
+main .dh-card,main .dh-stat,main .dh-att-row,main .cu-card{animation:dhPop var(--dh-mid) var(--dh-ease) both}
+main .dh-card:nth-child(2),main .dh-stat:nth-child(2),main .dh-att-row:nth-child(2){animation-delay:40ms}
+main .dh-card:nth-child(3),main .dh-stat:nth-child(3),main .dh-att-row:nth-child(3){animation-delay:80ms}
+main .dh-card:nth-child(4),main .dh-stat:nth-child(4),main .dh-att-row:nth-child(4){animation-delay:120ms}
+main .dh-card:nth-child(5),main .dh-stat:nth-child(5),main .dh-att-row:nth-child(5){animation-delay:160ms}
+main .dh-card:nth-child(n+6),main .dh-stat:nth-child(n+6),main .dh-att-row:nth-child(n+6){animation-delay:190ms}
+main button,main .dh-btn,main select,main input{transition:background var(--dh-fast) var(--dh-ease),color var(--dh-fast) var(--dh-ease),border-color var(--dh-fast) var(--dh-ease),transform var(--dh-fast) var(--dh-ease),box-shadow var(--dh-fast) var(--dh-ease)}
+main button:active,main .dh-btn:active{transform:scale(.97)}
+main button:disabled{opacity:.55;transform:none}
+main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(--dh-ease),color var(--dh-fast) var(--dh-ease),border-color var(--dh-fast) var(--dh-ease)}
+.dh-toast{animation:dhFadeUp var(--dh-mid) var(--dh-ease) both}
+[role="dialog"],.dh-sheet,.dh-modal,.dh-win,.cu-win{animation:dhPop var(--dh-mid) var(--dh-ease) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
