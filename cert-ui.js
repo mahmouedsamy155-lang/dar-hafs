@@ -3,6 +3,8 @@
  */
 import * as E from './cert-engine.js';
 
+const dhCfm = (m, ok) => (typeof window !== 'undefined' && window.dhConfirm) ? window.dhConfirm(m, ok) : Promise.resolve(typeof window !== 'undefined' ? window.confirm(m) : true);
+
 const FONT_CHOICES = [
   ['naskh', 'نسخ'], ['cairo', 'القاهرة'], ['classic', 'كلاسيك'], ['modern', 'حديث'],
 ];
@@ -491,14 +493,14 @@ export function mount(host, api) {
     api.toast?.('تم الحفظ');
   }
   async function delTemplate(t) {
-    if (!confirm(`حذف القالب «${t.name || ''}»؟ الشهادات المنشأة منه لن تتأثر`)) return;
+    if (!(await dhCfm(`حذف القالب «${t.name || ''}»؟ الشهادات المنشأة منه لن تتأثر`))) return;
     await api.remove('certificate_templates', t.id);
     S.templates = S.templates.filter((x) => x.id !== t.id);
     renderList();
     api.toast?.('تم الحذف');
   }
   async function delCert(c) {
-    if (!confirm('هل أنت متأكد من الحذف؟')) return;
+    if (!(await dhCfm('هل أنت متأكد من الحذف؟'))) return;
     await api.remove('certificates', c.id);
     S.certs = S.certs.filter((x) => x.id !== c.id);
     renderList();
@@ -918,8 +920,8 @@ export function mount(host, api) {
       decorChk.addEventListener('change', () => { pushHistory(); d.decor.show = decorChk.checked; paint(); });
       const bgImgBtn = el('button', { class: 'cu-btn', onclick: () => pickImage((src) => { pushHistory(); d.bgImage = src; paint(); }) }, 'رفع صورة');
       const bgDel = el('button', { class: 'cu-btn', onclick: () => { pushHistory(); d.bgImage = null; paint(); } }, 'حذف الصورة');
-      const reset = el('button', { class: 'cu-btn', onclick: () => {
-        if (!confirm('إعادة التصميم الافتراضي؟')) return;
+      const reset = el('button', { class: 'cu-btn', onclick: async () => {
+        if (!(await dhCfm('إعادة التصميم الافتراضي؟', 'متابعة'))) return;
         pushHistory();
         const nd = E.createDefaultDesign({ ...identity(), pageSize: d.pageSize, orientation: d.orientation });
         S.design = nd; S.sel = null; paint(); applyZoom(); selectPanel();

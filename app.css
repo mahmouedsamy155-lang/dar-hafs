@@ -109,3 +109,59 @@ html.glass-mode .cu-win,html.glass-mode .cu-win .bg-card,html.glass-mode .cu-sta
 
 .dh-settings{grid-template-columns:minmax(0,1fr);min-width:0}
 .dh-settings>*{min-width:0}
+
+/* v11.19: header breathing room + blurred modal + in-app confirm + row exit */
+.dh-pagehead{margin:-16px -12px 18px}
+@media(min-width:640px){.dh-pagehead{margin:-24px -20px 22px}}
+@media(max-width:639px){.dh-pagehead > div:last-child{margin-top:10px}}
+.dh-modal-backdrop{position:absolute;inset:0;background:rgba(24,28,20,.30);backdrop-filter:blur(14px) saturate(1.06);-webkit-backdrop-filter:blur(14px) saturate(1.06);animation:dhFadeIn .16s ease-out}
+.dh-modal-card{max-width:min(23rem,calc(100vw - 26px));box-shadow:0 22px 54px -22px rgba(20,26,16,.42)}
+.dh-modal-card.dh-wide{max-width:min(48rem,calc(100vw - 26px))}
+.dh-modal-head{padding:14px 16px}
+.dh-modal-body{padding:14px 16px}
+.dh-modal-body>:last-child:has(button){bottom:-14px;margin-bottom:-14px;padding:.7rem 0 .85rem}
+.dh-cf{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}
+.dh-cf-bd{position:absolute;inset:0;background:rgba(24,28,20,.30);backdrop-filter:blur(14px) saturate(1.06);-webkit-backdrop-filter:blur(14px) saturate(1.06);animation:dhFadeIn .16s ease-out}
+.dh-cf-card{position:relative;width:min(21rem,calc(100vw - 32px));background:var(--card,#fff);border:1px solid var(--color-border,#EDE9DF);border-radius:20px;box-shadow:0 24px 60px -24px rgba(20,26,16,.5);padding:18px 16px 14px;text-align:center;animation:dhCfUp .2s cubic-bezier(.2,.9,.3,1)}
+.dh-cf-ic{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 10px;border-radius:999px;background:rgba(178,60,48,.10);color:#b23c30}
+.dh-cf-ic svg{width:22px;height:22px}
+.dh-cf-msg{font-size:14px;line-height:1.6;color:var(--color-foreground,#2B2A26);margin:0 0 14px}
+.dh-cf-row{display:flex;gap:8px}
+.dh-cf-row button{flex:1;height:44px;border-radius:12px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:transform .12s ease}
+.dh-cf-no{background:var(--color-muted,#F1EEE5);color:#4a463c;border-color:var(--color-border,#E6E2D8)}
+.dh-cf-yes{background:#b23c30;color:#fff;box-shadow:0 6px 16px -8px rgba(178,60,48,.7)}
+.dh-cf-row button:active{transform:scale(.98)}
+@keyframes dhFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes dhCfUp{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.dh-row-out{animation:dhRowOut .24s ease forwards;pointer-events:none}
+@keyframes dhRowOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
+
+/* v11.19: modal stacking above the bottom nav + compact body */
+.dh-modal{z-index:1200}
+@media(max-width:639px){.dh-modal{padding-bottom:92px}}
+.dh-modal-card{max-height:min(78dvh,640px)}
+.dh-modal-body{padding:12px 14px}
+.dh-modal-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),.dh-modal-body .dh-sel-btn{min-height:44px}
+
+/* v11.20: page gutter + modal scroll clearance */
+@media(max-width:639px){.dh-main{padding-left:16px;padding-right:16px}}
+.dh-sel{max-width:100%;min-width:0}
+.dh-pagehead > div:last-child,.dh-pagehead > div:first-child{min-width:0;max-width:100%}
+
+/* v11.21: rounded card at both ends + action row pinned with a soft scroll fade */
+.dh-modal-card{border-radius:16px;overflow:hidden}
+.dh-modal-body{padding:12px 14px 14px;scroll-padding-bottom:14px}
+.dh-modal-body>:last-child:not(form):has(>button),
+.dh-modal-body>form>:last-child:has(>button){
+  position:sticky;bottom:-14px;z-index:2;
+  margin:0 -14px -14px;padding:.8rem 14px .95rem;
+  background:var(--card,#fff);border-top:1px solid var(--border,#EDE9DF);
+  box-shadow:0 -1px 0 rgba(20,26,16,.02)
+}
+.dh-modal-body>:last-child:not(form):has(>button)::before,
+.dh-modal-body>form>:last-child:has(>button)::before{
+  content:"";position:absolute;left:0;right:0;top:-20px;height:20px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(255,255,255,0),var(--card,#fff))
+}
+/* v11.21: certificate window bottom edge dissolves instead of slicing */
+.cu-win-b{padding-bottom:1.5rem;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent)}
