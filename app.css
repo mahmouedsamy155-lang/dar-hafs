@@ -569,3 +569,7 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
 .dark .dh-class-chip{background:#16231C;border-color:#2B3F33;color:#EDE6D2}
 .dark .dh-class-chip.is-active{background:#1F7A4D;border-color:#1F7A4D;color:#fff}
 @media(max-width:520px){.dh-att-notes{max-width:100%;width:100%}.dh-class-chip{min-width:84px}}
+
+
+/* Align report filter labels with their fields on mobile. */
+@media (max-width:640px){.dh-report-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.dh-report-filters>div:first-child{grid-column:1/-1}.dh-report-filters>div:nth-child(2),.dh-report-filters>div:nth-child(3){min-width:0;width:100%}}
