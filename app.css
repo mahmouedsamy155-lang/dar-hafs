@@ -666,6 +666,15 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
 @media(max-width:639px){
  .dh-modal-card.dh-msheet:has(.dh-modal-body form){height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important}
  .dh-modal-card.dh-msheet:has(.dh-modal-body form) .dh-modal-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding-bottom:16px!important}
- .dh-modal-body form>:last-child:has(>button[type=submit]){position:sticky!important;left:auto!important;transform:none!important;bottom:0!important;z-index:5!important;background:var(--card,#fff)!important;padding:12px 18px max(14px,env(safe-area-inset-bottom))!important;border-top:1px solid var(--border,#EDE4CE)!important;margin:0 -18px -16px!important;width:calc(100% + 36px)!important;box-sizing:border-box!important}
+ .dh-modal-body form>:last-child:has(>button[type=submit]){position:sticky!important;left:auto!important;transform:none!important;bottom:0!important;z-index:5!important;background:var(--card,#fff)!important;padding:12px 18px max(14px,env(safe-area-inset-bottom))!important;border-top:1px solid var(--border,#EDE4CE)!important;margin:0 -18px 0!important;width:calc(100% + 36px)!important;box-sizing:border-box!important}
  .dh-modal-body form>:last-child:has(>button[type=submit])>button{flex:none!important}
+}
+
+/* Keep long mobile edit sheets within the safe, scrollable area above the bottom tabs. */
+@media(max-width:639px){
+  .dh-modal{align-items:flex-start!important;padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+  .dh-modal-card.dh-msheet:has(.dh-modal-body form){height:calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;margin-top:0!important}
+}
+@media(max-width:639px){
+ .dh-modal-card.dh-msheet:has(.dh-modal-body form) .dh-modal-body form>:last-child:has(>button[type=submit]){position:sticky!important;bottom:-16px!important;z-index:15!important;background:#fff!important;isolation:isolate;box-shadow:0 -10px 18px rgba(43,42,38,.08)!important;padding:12px 18px calc(14px + env(safe-area-inset-bottom))!important;margin:0 -18px -16px!important}
 }
