@@ -742,3 +742,12 @@ main .dh-empty>div{background:#F1F4EF!important;color:#54705F!important}
   html.dh-print-a3 #dh-bracket-sheet,html.dh-print-a3 #dh-bracket-sheet *{visibility:visible!important}
   html.dh-print-a3 #dh-bracket-sheet{position:absolute;inset-inline-start:0;top:0;width:100%;max-width:none;break-inside:avoid}
 }
+/* v11.76.31: keep dense finance layouts within mobile viewport. */
+@media(max-width:639px){
+  html,body,#root{max-width:100%;overflow-x:hidden}
+  main{min-width:0;max-width:100%;overflow-x:hidden}
+  main [class*="grid"],main [class*="flex"]{min-width:0}
+  main input,main select,main button,main [role=combobox]{max-width:100%;min-width:0}
+  main table{max-width:100%}
+  main .overflow-x-auto{max-width:100%;min-width:0}
+}
