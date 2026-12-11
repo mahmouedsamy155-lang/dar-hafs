@@ -361,7 +361,7 @@ export function mount(host, api) {
 
   const PRESETS = [
     { name: 'كلاسيكي', apply: (d) => d },
-    { name: 'حديث', apply: (d) => { d.bg = '#FFFFFF'; d.frame = { ...d.frame, show: false }; d.decor = { ...d.decor, show: false }; d.elements.forEach((e) => { e.font = E.FONTS.cairo; }); return d; } },
+    { name: 'حديث', apply: (d) => { d.bg = '#FFFFFF'; d.frame = { ...d.frame, show: false }; d.decor = { ...d.decor, show: false }; d.elements.forEach((e) => { e.font = E.FONTS.cairo; if (e.field === 'title' || e.field === 'org') e.color = '#1F4A38'; }); d.elements.push({ id: 'preset-modern-band', type: 'rect', x: 0, y: 0, w: d.width, h: Math.max(18, Math.round(d.height * 0.035)), fill: '#1F4A38', locked: true }); return d; } },
     { name: 'ذهبي', apply: (d) => { d.bg = '#FFF9EC'; d.frame = { show: true, color: '#C9A227', width: 10, inset: 16 }; d.decor = { ...d.decor, show: true, color: '#C9A227' }; d.elements.forEach((e) => { if (e.field === 'title' || e.field === 'org') e.color = '#A8862A'; }); return d; } },
     { name: 'بسيط', apply: (d) => { d.bg = '#FFFFFF'; d.frame = { ...d.frame, show: false }; d.decor = { ...d.decor, show: false }; d.elements = d.elements.filter((e) => e.field !== 'logo'); d.elements.forEach((e) => { e.color = '#2B2A26'; }); return d; } },
   ];
@@ -378,7 +378,7 @@ export function mount(host, api) {
       const thumb = el('div', { class: 'cu-thumb', onclick: () => previewModal(d, SAMPLE) });
       const cv = el('canvas');
       thumb.appendChild(cv);
-      drawThumb(cv, d, { ...SAMPLE, org: identity().org }, 240);
+      drawThumb(cv, d, { ...SAMPLE, org: identity().org }, 320);
       const acts = el('div', { class: 'cu-acts' },
         el('button', { class: 'cu-mini', onclick: () => batchModal(d) }, 'استخدام القالب'),
         el('button', { class: 'cu-mini', onclick: () => openEditor({ mode: 'certificate', design: d }) }, 'شهادة واحدة'));

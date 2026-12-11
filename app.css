@@ -726,3 +726,12 @@ main .cu-sub{font-size:12px;line-height:1.55}
 main .cu-tabs{margin-bottom:12px}
 main .cu-grid{gap:12px}
 @media(max-width:639px){main .dh-pagehead{margin-bottom:16px}main .dh-hero{padding:16px 18px 18px}}
+
+/* v11.76.21: keep search text clear of leading icons and make empty states calm. */
+main input[placeholder*="بحث"],main input[placeholder*="ابحث"]{padding-inline-start:44px}
+main .dh-empty>div{background:#F1F4EF!important;color:#54705F!important}
+.dark main .dh-empty>div{background:#1B2A22!important;color:#9DB6A4!important}
+.cu-thumb{min-height:180px;padding:12px;background:#F1EEE4}
+.cu-thumb canvas{width:min(100%,340px)!important;height:auto!important;max-height:220px;object-fit:contain;box-shadow:0 2px 8px rgba(31,74,56,.14)}
+.cu-card:has(.cu-name:text-is("كلاسيكي")) .cu-thumb{background:#F0EBDD}
+.cu-card:has(.cu-name:text-is("حديث")) .cu-thumb{background:#EAF1EF}
