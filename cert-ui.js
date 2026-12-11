@@ -350,7 +350,7 @@ export function mount(host, api) {
         el('div', { class: 'cu-title', text: api.title || 'شهادات التقدير' }),
         el('div', { class: 'cu-sub', text: `${S.templates.length} قالب · ${S.certs.length} شهادة` })),
       el('div', { class: 'cu-acts' },
-        el('button', { class: 'cu-btn', onclick: () => pickImage((src) => fromImage(src)) }, 'إضافة قالب شهادة'),
+        el('button', { class: 'cu-btn', onclick: () => pickImage((src) => fromImage(src)) }, 'قالب شهادة من صورة'),
         el('button', { class: 'cu-btn', onclick: () => openEditor({ mode: 'template' }) }, 'قالب جديد'),
         el('button', { class: 'cu-btn pri', onclick: () => openEditor({ mode: 'certificate' }) }, 'إنشاء شهادة')));
     root.appendChild(head);
