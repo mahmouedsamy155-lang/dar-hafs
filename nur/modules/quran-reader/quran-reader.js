@@ -7,8 +7,9 @@
 (function (global) {
   var API = 'https://api.alquran.cloud/v1/surah/';
   var AUDIO = 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/';
-  var TEXT_CACHE = 'qr:surah:';
-  var FONT_KEY = 'qr:font';
+  var TEXT_CACHE = 'darhafs.quran.surah:';
+  var FONT_KEY = 'darhafs.quran.font';
+  var LAST_KEY = 'darhafs.quran.last';
 
   var DEFAULTS = {
     surahs: null, // [{ n, name, ayahs, type }]
@@ -43,7 +44,7 @@
   function createQuranReader(root, options) {
     var config = Object.assign({}, DEFAULTS, options || {});
     var state = {
-      surah: Number(readCache('qr:last') || config.startSurah) || 1,
+      surah: Number(readCache(LAST_KEY) || config.startSurah) || 1,
       font: Number(readCache(FONT_KEY) || 28),
       pen: false,
       loading: false,
@@ -205,7 +206,7 @@
       var target = Number(number);
       if (!target || target < 1 || target > 114) return;
       state.surah = target;
-      writeCache('qr:last', target);
+      writeCache(LAST_KEY, target);
       select.value = String(target);
       audio.src = AUDIO + target + '.mp3';
       var meta = surahMeta(target);

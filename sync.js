@@ -12,10 +12,9 @@
   var SCOPE_LIST = SCOPE.split(" ");
   var OWNER = "mahmouedsamy155@gmail.com";
   var FILE = "dar-hafs.json";
-  var TKEY = "dh_gtoken";
-  var IDSKEY = "dh_sync_ids";
-  var DEVKEY = "dh_sync_device";
-  var AUTOKEY = "dh_sync_auto";
+  var TKEY = "darhafs.session-token";
+  var IDSKEY = "darhafs.sync.ids";
+  var DEVKEY = "darhafs.sync.device";
   var DRIVE = "https://www.googleapis.com/drive/v3";
   var UPLOAD = "https://www.googleapis.com/upload/drive/v3";
   var PUSH_DELAY = 2500;
@@ -57,10 +56,7 @@
 
   function store() { return window.__dhStore || null; }
 
-  function autoOn() { try { return localStorage.getItem(AUTOKEY) === "1"; } catch (e) { return false; } }
-  function setAuto(v) { try { v ? localStorage.setItem(AUTOKEY, "1") : localStorage.removeItem(AUTOKEY); } catch (e) {} }
-
-  function countRecords(data) {
+    function countRecords(data) {
     var n = 0;
     Object.keys(data || {}).forEach(function (t) { if (data[t] && data[t].length) n += data[t].length; });
     return n;
@@ -113,13 +109,15 @@
             try { tokenClient.requestAccessToken({ prompt: "consent" }); return; } catch (e) {}
           }
           if (!ok) { reject(new Error("جوجل مدّتش صلاحية Drive. جرّب تسجيل الدخول تاني ووافق على كل الصلاحيات.")); return; }
-          try { console.info("[dh-sync] token received, scope=" + (resp.scope || "")); } catch (e) {}
           writeToken({ access_token: resp.access_token, expires_at: Date.now() + (Number(resp.expires_in || 3600) - 60) * 1000, scope: resp.scope || SCOPE });
           resolve(token);
         }
         try {
+          var loginHint = "";
+          try { loginHint = localStorage.getItem("darhafs.account") || ""; } catch (e) {}
           tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: CLIENT_ID,
+            login_hint: loginHint || undefined,
             scope: SCOPE,
             ux_mode: "popup",
             callback: done,
@@ -130,7 +128,6 @@
               var msg = t === "popup_closed" ? "اتقفلت نافذة تسجيل الدخول قبل ما تكمّل."
                 : t === "popup_failed_to_open" ? "المتصفح منع فتح نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة وجرّب تاني."
                 : "تعذر تسجيل الدخول بجوجل" + (t ? " (" + t + ")" : "");
-              try { console.warn("[dh-sync] sign-in error:", t || "unknown"); } catch (e) {}
               reject(new Error(msg));
             }
           });
@@ -355,7 +352,6 @@
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
     dirty = false;
-    setAuto(false);
     set({ status: "signed-out", email: "", name: "", lastSync: null, busy: false, error: silent ? "" : "", note: "" });
   }
 
@@ -370,7 +366,7 @@
           set({ status: "signed-out", busy: false, email: "", name: "", error: "الحساب ده (" + email + ") مش حساب الدار. سجّل الدخول بحساب " + OWNER });
           return state;
         }
-        setAuto(true);
+        try { localStorage.setItem("darhafs.account", email); } catch (e) {}
         set({ status: "signed-in", email: email, name: me.name || "", busy: false, note: "" });
         startHeartbeat();
         return doSync({ reload: false }).catch(function () { return state; });
@@ -383,27 +379,6 @@
 
   function syncNow() { return doSync({ reload: true }).catch(function () { return state; }); }
 
-  /* comes back on its own when the device already signed in before */
-  function autoRestore() {
-    if (state.status === "signed-in" || restoring) return;
-    if (!autoOn()) return;
-    restoring = true;
-    var hadToken = !!readToken();
-    var p = hadToken ? Promise.resolve() : requestToken(true).catch(function () { return null; });
-    p.then(function () {
-      if (!readToken()) { set({ note: "سجّل الدخول بجوجل عشان المزامنة ترجع." }); return null; }
-      return whoAmI();
-    }).then(function (me) {
-      if (!me) return;
-      var email = (me && me.email) || "";
-      if (email.toLowerCase() !== OWNER) { writeToken(null); setAuto(false); return; }
-      set({ status: "signed-in", email: email, name: me.name || "", note: "" });
-      startHeartbeat();
-      return doSync({ interactive: false }).catch(function () {});
-    }).catch(function () {
-      if (!readToken()) set({ note: "سجّل الدخول بجوجل عشان المزامنة ترجع." });
-    }).then(function () { restoring = false; });
-  }
 
   window.dhSync = {
     get: function () { return state; },
@@ -425,11 +400,9 @@
     if (state.status === "signed-in") schedulePush();
   });
 
-  setTimeout(function () { loadGis().catch(function () {}); }, 1500);
-
   var tries = 0;
   (function waitStore() {
-    if (store()) { autoRestore(); return; }
+    if (store()) { return; }
     if (++tries > 120) return;
     setTimeout(waitStore, 100);
   })();
