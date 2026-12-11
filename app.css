@@ -756,3 +756,26 @@ main .dh-empty>div{background:#F1F4EF!important;color:#54705F!important}
 #dh-print-root{display:none}
 @page{size:A4 landscape;margin:10mm}
 @media print{html,body{width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}body>*:not(#dh-print-root){display:none!important}#dh-print-root,#dh-print-root *{visibility:visible!important}#dh-print-root{display:block!important;position:static!important;inset:auto!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;background:#fff!important;color:#20251f!important;font-family:Cairo,Tajawal,Arial,sans-serif!important;direction:rtl!important}#dh-print-root h1{font-size:15pt;text-align:center;margin:0 0 4mm;color:#254a37}#dh-print-root p{font-size:9pt;margin:0 0 4mm;text-align:center}#dh-print-root table{width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl;font-size:8pt}#dh-print-root th,#dh-print-root td{border:1px solid #b9c2b9;padding:1px 3px;text-align:right;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:normal}#dh-print-root th{background:#edf2eb!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}#dh-print-root tr{break-inside:avoid;page-break-inside:avoid}#dh-print-root thead{display:table-header-group}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* v11.76.42 compact paired attendance controls in class detail. */
+.dh-class-att-row{display:grid;grid-template-columns:minmax(72px,1fr) auto;align-items:center;gap:4px 8px;padding:5px 7px;border:1px solid #eadfc7;border-radius:10px;background:#fffdfa}
+.dh-class-att-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:650}
+.dh-class-att-controls{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dh-class-att-btn{min-width:48px;height:28px;padding:0 7px;border:1px solid #ded8ca;border-radius:7px;background:#f7f5ef;color:#49453d;font-size:11px;font-weight:700;line-height:1}
+.dh-class-att-present.is-active,.dh-class-att-mem.is-active{background:#27864e;border-color:#27864e;color:#fff}
+.dh-class-att-absent.is-active,.dh-class-att-notmem.is-active{background:#c63632;border-color:#c63632;color:#fff}
+.dh-class-att-note{grid-column:1/-1;height:28px!important;min-height:28px!important;padding:3px 8px!important;font-size:11px!important}
+.dark .dh-class-att-row{background:#1a241e;border-color:#394234}.dark .dh-class-att-btn{background:#222b24;border-color:#495046;color:#eee8d9}
+@media(max-width:380px){.dh-class-att-row{grid-template-columns:minmax(54px,1fr) auto;gap:3px 5px;padding:4px}.dh-class-att-controls{gap:2px}.dh-class-att-btn{min-width:43px;padding:0 5px;font-size:10px}}
+.dh-appbar-account{max-width:min(38vw,260px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left;font-size:11px;font-weight:700;color:#594d34;background:#fffaf0;border:1px solid #e7dcc4;border-radius:999px;padding:6px 9px}
+@media(max-width:420px){.dh-appbar{padding-inline:10px;gap:5px}.dh-appbar-actions{gap:5px}.dh-appbar-account{max-width:34vw;font-size:10px;padding:5px 7px}.dh-appbar-logo{width:38px;height:38px}.dh-appbar-title{font-size:15px}}
+@media(max-width:350px){.dh-appbar-account{max-width:27vw;font-size:9px}}
+/* Matching safe content gutters keep cards centered on 390px screens. */
+@media(max-width:639px){main.dh-main{padding-inline:12px!important;width:100%;max-width:100%;box-sizing:border-box}main.dh-main>*{max-width:100%;min-width:0}}
+
+/* Compact rows and consistent type/icon rhythm for reports and finance. */
+.dh-parent-report-row{padding:10px!important;gap:10px!important}.dh-parent-report-copy{flex:1 1 220px;min-width:0}.dh-parent-report-copy .font-semibold{font-size:13px;line-height:1.35}.dh-parent-report-copy>div.text-xs{font-size:11px;line-height:1.35}.dh-parent-report-message{font-size:12px!important;line-height:1.55!important;padding:8px!important}.dh-parent-report-row button{font-size:11px!important}.dh-sub-row{min-height:40px}.dh-sub-row .dh-chip{font-size:10px}.dh-sub-row button{min-height:28px}
+
+/* v11.76.42 four-option attendance controls, short and distinct. */
+.dh-class-att-row{grid-template-columns:minmax(68px,1fr) auto!important;grid-template-rows:28px!important;gap:0 8px!important;min-height:38px!important;padding:4px 7px!important}.dh-class-att-name{grid-column:1;grid-row:1;font-size:11px!important}.dh-class-att-controls{grid-column:2;grid-row:1}.dh-class-att-btn{min-width:50px!important;height:26px!important;border-radius:7px!important}.dh-class-att-note{display:none!important}
+@media(max-width:380px){.dh-class-att-row{grid-template-columns:minmax(50px,1fr) auto!important;gap:0 4px!important;padding:4px!important}.dh-class-att-controls{gap:2px!important}.dh-class-att-btn{min-width:42px!important;height:24px!important;padding-inline:3px!important;font-size:10px!important}}
