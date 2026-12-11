@@ -23,6 +23,7 @@
   var HEARTBEAT = 5 * 60 * 1000;
 
   var state = { status: "signed-out", email: "", name: "", lastSync: null, busy: false, error: "", note: "" };
+  var sessionRestored = false;
   var listeners = [];
   var token = null;
   var tokenClient = null;
@@ -356,6 +357,7 @@
   }
 
   function signIn() {
+    sessionRestored = false;
     set({ busy: true, error: "", note: "" });
     return requestToken(false)
       .then(function () { return whoAmI(); })
@@ -401,8 +403,20 @@
   });
 
   var tries = 0;
+  function restoreAccountViewOnly() {
+    if (sessionRestored) return;
+    sessionRestored = true;
+    var savedEmail = "";
+    try { savedEmail = localStorage.getItem("darhafs.account") || ""; } catch (e) {}
+    var savedToken = readToken();
+    if (savedToken) {
+      set({ status: "signed-in", email: savedEmail || OWNER, name: "", busy: false, error: "", note: "متصل. اضغط مزامنة الآن للقراءة أو التحديث." });
+    } else if (savedEmail) {
+      set({ status: "signed-out", email: savedEmail, name: "", busy: false, error: "", note: "جلسة الدخول انتهت. سجّل الدخول للمزامنة عند الحاجة." });
+    }
+  }
   (function waitStore() {
-    if (store()) { return; }
+    if (store()) { restoreAccountViewOnly(); return; }
     if (++tries > 120) return;
     setTimeout(waitStore, 100);
   })();
