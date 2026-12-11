@@ -333,7 +333,7 @@ body{background:#FAF5E8;color:#2B2A26;-webkit-tap-highlight-color:transparent}
 .dh-avpick-label{font-size:11px;color:#8B8271;margin-bottom:6px;text-align:right}
 .dh-avpick-row{display:flex;gap:8px;overflow-x:auto;padding:4px 6px 8px;scrollbar-width:none;scroll-padding-inline:6px}
 .dh-avpick-row::-webkit-scrollbar{display:none}
-.dh-avpick-item{position:relative;flex:none;width:52px;height:52px;border-radius:15px;overflow:hidden;background:#F4EEE0;border:1px solid #EFE7D3;padding:0;cursor:pointer}
+.dh-avpick-item{position:relative;flex:none;width:48px;height:48px;border-radius:15px;overflow:hidden;background:#F4EEE0;border:1px solid #EFE7D3;padding:0;cursor:pointer}
 .dh-avpick-item img{width:100%;height:100%;object-fit:cover;display:block}
 .dh-avpick-item.is-on{border-color:#C9A227;box-shadow:0 0 0 2px rgba(201,162,39,.45)}
 .dh-avpick-check{position:absolute;bottom:2px;left:2px;width:16px;height:16px;border-radius:999px;background:#2E7D52;color:#fff;display:grid;place-items:center}
@@ -609,10 +609,41 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
   .dh-modal-body:has(.dh-student-form-actions) form{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr)!important;row-gap:8px!important}
   .dh-modal-body:has(.dh-student-form-actions) form>*{min-width:0;max-width:100%;box-sizing:border-box;grid-column:1!important}
   .dh-modal-body:has(.dh-student-form-actions) .dh-avpick{width:100%;max-width:100%;min-width:0}
-  .dh-modal-body:has(.dh-student-form-actions) .dh-avpick-row{display:grid!important;direction:ltr!important;grid-template-columns:repeat(5,44px)!important;grid-template-rows:44px 44px!important;grid-auto-rows:44px!important;align-items:center;justify-content:center;gap:6px;width:100%;height:108px;min-height:108px;max-height:108px;overflow:visible!important;padding:6px 0!important}
-  .dh-modal-body:has(.dh-student-form-actions) .dh-avpick-item{display:block;flex:none!important;width:44px!important;height:44px!important;min-width:44px;min-height:44px}
+  .dh-modal-body:has(.dh-student-form-actions) .dh-avpick-row{display:grid!important;direction:ltr!important;grid-template-columns:repeat(5,48px)!important;grid-template-rows:48px 48px!important;grid-auto-rows:48px!important;align-items:center;justify-content:center;gap:6px;width:100%;height:114px;min-height:114px;max-height:114px;overflow:visible!important;padding:0!important}
+  .dh-modal-body:has(.dh-student-form-actions) .dh-avpick-item{display:block;flex:none!important;width:48px!important;height:48px!important;min-width:48px;min-height:48px}
   .dh-modal-body form>.dh-student-form-actions{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%;margin:0!important;grid-column:1!important}
   .dh-modal-body form>.dh-student-form-actions>*{width:112px!important;min-width:112px!important;max-width:112px!important;margin:0 auto!important}
   .dh-modal-body form>.dh-student-form-actions>.dh-student-save{order:-1}
   #root:has(.dh-toast) .dh-main{padding-top:68px}
+}
+
+/* v11.73 attendance row responsive layout */
+@media(max-width:639px){
+  .dh-att-top{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-areas:"avatar identity" "notes notes";align-items:center;gap:8px}
+  .dh-att-top>.dh-att-av{width:48px!important;height:48px!important;grid-area:avatar}
+  .dh-att-top>.min-w-0.flex-1{grid-area:identity}
+  .dh-att-top>.dh-att-notes{grid-area:notes}
+  .dh-att-top>.min-w-0.flex-1{flex:1 1 0%;min-width:0}
+  .dh-att-top>.min-w-0.flex-1>.dh-att-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dh-att-name{min-width:0;overflow-wrap:anywhere}
+  .dh-att-top>.dh-att-notes{width:100%;max-width:100%;min-width:0;margin-inline-start:0;box-sizing:border-box}
+}
+/* Unified avatar frame and missing-photo fallback. */
+.dh-avatar-frame,.dh-card-avatar,.dh-avatar-fallback{width:48px!important;height:48px!important;box-sizing:border-box}.dh-avatar-frame,.dh-card-avatar{border-radius:50%!important;overflow:hidden!important;background:#F7F2E6!important;border:2px solid #E3D4AD!important;box-shadow:0 0 0 2px #DCE9E1!important;object-fit:cover!important}
+.dh-avatar-fallback{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:#DCE9E1;color:#1F4A38;border:2px solid #E3D4AD;box-shadow:0 0 0 2px #F7F2E6;font-family:inherit;font-weight:800;line-height:1}
+.dh-avatar-fallback img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dh-avpick-row{align-items:center}
+.dh-avpick-item{width:48px!important;height:48px!important;border-radius:50%!important;overflow:hidden!important;background:#F7F2E6!important;border:2px solid #E3D4AD!important;box-shadow:0 0 0 2px #DCE9E1!important}
+.dh-avpick-item img{width:100%;height:100%;object-fit:cover}
+.dh-modal-body .dh-avpick-item{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}
+@media(max-width:639px){.dh-modal-body:has(.dh-student-form-actions) .dh-avpick-item{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}}
+
+/* v11.73.4: keep every mobile sheet clear of bottom navigation and unify form actions. */
+@media(max-width:639px){
+  .dh-modal{padding:0 0 calc(92px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+  .dh-modal-card.dh-msheet{max-height:90dvh!important;padding-bottom:10px!important}
+  .dh-modal-body form>:last-child:has(>button[type=submit]){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%;box-sizing:border-box}
+  .dh-modal-body form>:last-child:has(>button[type=submit])>button{width:112px!important;min-width:112px!important;max-width:112px!important;margin:0 auto!important}
+  .dh-modal-body form>:last-child:has(>button[type=submit])>button[type=submit]{order:-1}
+  .dh-modal-body:has(form>:last-child>button[type=submit]){padding-bottom:14px!important}
 }
