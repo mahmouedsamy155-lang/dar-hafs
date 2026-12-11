@@ -790,6 +790,8 @@ main .dh-empty>div{background:#F1F4EF!important;color:#54705F!important}
 @media(max-width:639px){main .dh-cc{padding-inline:4px!important;min-width:0;box-sizing:border-box}main .dh-cc-top{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto!important;align-items:start!important;gap:8px!important}main .dh-cc-id{grid-column:2;grid-row:1;min-width:0;max-width:100%}main .dh-cc-top>.dh-itile{grid-column:1;grid-row:1}main .dh-cc-acts{grid-column:3;grid-row:1;display:flex!important;flex-direction:column!important;align-items:center!important;justify-self:end;gap:3px!important;max-width:36px}main .dh-cc-acts>button{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;padding:0!important}main .dh-cc-sub{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35!important}main .dh-cc-bottom{min-width:0;gap:6px!important}main .dh-cc-enter{min-width:0}}
 @media(max-width:639px){main .grid:has(> .dh-card .dh-cc){margin-inline:3px!important}}
 
+.dh-sub-row>div>span:nth-child(4){white-space:nowrap!important;width:max-content!important;max-width:none!important;height:auto!important;min-height:0!important;line-height:1.25!important;justify-self:end!important}
+
 /* v11.76.50: separated two-line metric labels and values in class subscriptions. */
 .dh-sub-metric{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;white-space:nowrap}
 .dh-sub-label{font-size:10px;color:#8b8271;font-weight:500;line-height:1.1}
@@ -806,6 +808,7 @@ main .dh-empty>div{background:#F1F4EF!important;color:#54705F!important}
  .dh-sub-row .dh-sub-label{display:inline!important;font-size:9px!important;line-height:1!important;color:#8b8271!important;min-width:0!important;white-space:nowrap!important}
  .dh-sub-row .dh-sub-value{display:inline!important;font-size:12px!important;line-height:1!important;min-width:0!important;white-space:nowrap!important}
  .dh-sub-row>div>span.dh-chip{grid-column:4!important;grid-row:1!important;justify-self:center!important;align-self:center!important;font-size:9px!important;padding:2px 5px!important;white-space:nowrap!important}
+ .dh-sub-row>div>span:nth-child(4){white-space:nowrap!important;width:max-content!important;max-width:none!important;height:auto!important;min-height:0!important;line-height:1.25!important;justify-self:end!important}
  .dh-sub-row>div>div:not(.test-metrics){grid-column:4!important;grid-row:2!important;display:flex!important;flex-direction:row!important;direction:ltr!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;min-width:0!important;width:78px!important;flex-wrap:nowrap!important}
  .dh-sub-row>div>div:not(.test-metrics) input{width:44px!important;min-width:44px!important;height:22px!important;min-height:22px!important;padding:0!important;font-size:11px!important;text-align:center!important;font-variant-numeric:tabular-nums!important}
  .dh-sub-row>div>div:not(.test-metrics) button{width:34px!important;min-width:34px!important;height:22px!important;min-height:22px!important;padding:0 2px!important;font-size:9px!important}
