@@ -472,3 +472,55 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
 .dh-toast{animation:dhFadeUp var(--dh-mid) var(--dh-ease) both}
 [role="dialog"],.dh-sheet,.dh-modal,.dh-win,.cu-win{animation:dhPop var(--dh-mid) var(--dh-ease) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* دار حفص: مكتبة الكراسة والكتاب */
+.learning-library{max-width:1120px;margin-inline:auto;padding:clamp(12px,3vw,28px);color:#302c23}
+.learn-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.learn-kind-switch{display:flex;gap:7px;flex-wrap:wrap}
+.learn-kind-switch button,.learn-page-arrows button{border:1px solid #e7dcc6;background:#fffdf8;color:#51442e;border-radius:12px;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer}
+.learn-kind-switch button.active{background:#efe4ce;border-color:#d5b675;color:#684c17;font-weight:700}
+.learn-copy-tools{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#fffdf8;border:1px solid #eadfcf;border-radius:16px;padding:14px;margin:16px 0;color:#4b4337}
+.learn-copy-tools label{display:grid;gap:6px;min-width:min(300px,100%);font-size:12px}
+.learn-copy-tools select,.learn-copy-name{min-height:40px;border:1px solid #e3d8c7;background:#fff;border-radius:10px;padding:8px 10px;color:#302c23;font:inherit;max-width:100%}
+.learn-create{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1}
+.learn-create select{min-width:155px}
+.learn-copy-name{min-width:140px;flex:1}
+.learn-create-button{border:0;background:#b78a2e;color:white;border-radius:10px;padding:10px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.learn-create-button:disabled{opacity:.5;cursor:not-allowed}
+.learn-owner-pill{border:1px solid #eadfcf;border-radius:999px;padding:8px 12px;background:#f7f2e8;color:#645334;font-size:13px}
+.learn-delete{border:1px solid #e6d8bd;border-radius:10px;background:#fff;color:#735727;padding:8px 11px;font:inherit;font-size:12px;cursor:pointer}
+.learn-error{color:#855c20;background:#fff8e9;border:1px solid #ebd39e;padding:9px 12px;border-radius:10px}
+.learn-empty{background:#fffdf8;border:1px dashed #e3d4ba;border-radius:16px;padding:28px;text-align:center;color:#796e5e;line-height:1.8}
+.learn-document{border:1px solid #e7dcc8;border-radius:18px;background:#f8f5ee;padding:clamp(9px,2vw,18px)}
+.learn-page-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.learn-page-number{font-weight:700;color:#735a2d;font-size:13px}
+.learn-meta{display:inline-block;margin-inline-start:10px;color:#9a762c;font-size:12px}
+.learn-page-arrows{display:flex;gap:6px}
+.learn-page-arrows button:disabled{opacity:.4;cursor:default}
+.learn-paper{background:#fffefa;border:1px solid #eadfc9;border-radius:14px;min-height:560px;padding:clamp(17px,4vw,38px);box-shadow:0 7px 24px #3927070b;direction:rtl}
+.learn-paper:has(.learn-day){min-height:unset}
+.learn-block-heading{margin:10px 0 12px;padding:8px 12px;border-right:4px solid #bd9137;border-radius:6px;background:#f7f0e2;color:#59451e;font-size:clamp(17px,2.5vw,23px);line-height:1.5}
+.learn-block-heading:first-child{text-align:center;font-size:clamp(21px,3.5vw,30px);border-right:0;border-bottom:2px solid #d6bb82;padding-block:12px}
+.learn-block-text{margin:8px 0 13px;color:#524a3d;line-height:1.9;font-size:14px}
+.learn-field{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);align-items:center;gap:10px;margin:7px 0;color:#66583f;font-size:13px}
+.learn-edit{box-sizing:border-box;width:100%;min-width:42px;min-height:34px;border:1px solid #e6dccb;border-radius:7px;background:#fff;color:#302b22;padding:6px 8px;text-align:right;font:inherit;font-size:13px}
+.learn-edit:focus{outline:2px solid #d8bf89;border-color:#b78a2e}
+.learn-edit-area{resize:vertical;line-height:1.7}
+.learn-table-wrap{width:100%;overflow:auto;margin:12px 0 18px;border:1px solid #dfd1b6;border-radius:9px;overscroll-behavior-inline:contain}
+.learn-table{width:100%;min-width:600px;border-collapse:collapse;background:#fffefa;table-layout:auto}
+.learn-table th,.learn-table td{border:1px solid #e2d6c1;padding:5px 6px;text-align:center;vertical-align:middle;font-size:11px;line-height:1.55}
+.learn-table th{background:#efe5d2;color:#56482e;font-weight:700;min-width:78px}
+.learn-table th:first-child,.learn-table td:first-child{min-width:118px;text-align:right;background:#faf6ed;font-weight:600}
+.learn-table td .learn-edit{min-width:56px;min-height:31px;padding:4px 5px;text-align:center;border-color:#eee6d8;font-size:12px}
+.learn-row-label{display:block;min-width:100px;line-height:1.6}
+.learn-day{margin:8px 0 18px}
+.learn-day-title{margin:12px 0;padding:9px 12px;text-align:center;background:#f1e6d1;border:1px solid #dfc895;border-radius:10px;color:#644b1c;font-size:18px}
+.learn-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.learn-qcard{border:1px solid #e7dcc9;border-radius:12px;background:#fff;padding:13px;box-shadow:0 3px 12px #39270709}
+.learn-category{display:inline-block;border-radius:999px;background:#f4ead5;color:#765821;padding:4px 9px;font-size:11px;font-weight:700}
+.learn-qcard h4{margin:10px 0;color:#393328;font-size:15px;line-height:1.8}
+.learn-answer-line{display:grid;gap:5px;color:#67522a;font-size:12px}
+.learn-proof{margin-top:10px;padding:10px;border-radius:9px;background:#faf6ed;color:#5f5442;line-height:1.8}
+.learn-proof p{margin:4px 0;font-size:13px}
+.learn-proof small{color:#8a7b63}
+@media(max-width:640px){.learning-library{padding:10px}.learn-copy-tools{align-items:stretch}.learn-copy-tools label,.learn-create{width:100%;min-width:0}.learn-create select,.learn-copy-name{flex:1;min-width:120px}.learn-document{padding:8px}.learn-paper{padding:14px 11px;min-height:420px}.learn-field{grid-template-columns:1fr;gap:4px}.learn-table{min-width:720px}.learn-table th,.learn-table td{font-size:11px}.learn-page-top{align-items:flex-start}.learn-meta{display:block;margin:4px 0 0}}
