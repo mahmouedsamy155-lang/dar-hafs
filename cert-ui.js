@@ -743,7 +743,7 @@ export function mount(host, api) {
       mk('تراجع', undo), mk('إعادة', redo),
       mk('−', () => setZoom(S.zoom - 0.1)), zoomLabel, mk('+', () => setZoom(S.zoom + 0.1)),
       mk('100%', () => setZoom(1)), mk('ملاءمة', () => setZoom(0.6)),
-      mk(S.mode === 'template' ? 'حفظ القالب' : 'حفظ', async (event) => { if (S.saveBusy || S.saveCommitted) return; S.saveBusy = true; const btn = event.currentTarget; btn.disabled = true; try { S.dirty = true; await saveEditor(false); if (S.mode === 'certificate') S.saveCommitted = true; } catch (err) { btn.disabled = false; throw err; } finally { S.saveBusy = false; if (S.mode === 'template') btn.disabled = false; } }, 'pri'),
+      mk(S.mode === 'template' ? 'حفظ القالب' : 'حفظ', async (event) => { if (S.saveBusy || S.saveCommitted) return; S.saveBusy = true; const btn = event.currentTarget; btn.disabled = true; try { const newIssue = S.mode === 'certificate' && !(S.rec && S.rec.id) && !!S.data?.studentId; S.dirty = true; await saveEditor(false); if (newIssue) S.saveCommitted = true; } catch (err) { btn.disabled = false; throw err; } finally { S.saveBusy = false; if (S.mode === 'template') btn.disabled = false; } }, 'pri'),
       mk('معاينة الشهادة', () => previewModal(S.design, S.data)),
       mk('PNG', () => doExport('png')), mk('JPG', () => doExport('jpg')), mk('PDF', () => doExport('pdf')),
       S.mode === 'certificate' ? mk('حفظ كقالب', saveAsTemplate) : null,
