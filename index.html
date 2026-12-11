@@ -1,25 +1,32 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-build="v11.72.1">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="./logo.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#B78A2E" />
+    <meta name="theme-color" content="#3F6B3F" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="نور الدين" />
+    <meta name="apple-mobile-web-app-title" content="دار حفص" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>أكاديمية نور الدين | إدارة الحصص والأكاديميات</title>
-    <meta name="description" content="لوحة تحكم أكاديمية نور الدين: المعلمون والطلاب والحصص والرواتب والاشتراكات والأدوات." />
+    <title>دار حفص | إدارة دار تحفيظ القرآن</title>
+    <meta name="description" content="نظام إدارة دار حفص لتعليم القرآن الكريم: الطلاب والمعلمون والفصول والحضور والاشتراكات والشهادات." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800&family=Tajawal:wght@400;500;700&family=Scheherazade+New:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./app.js"></script>
-    <link rel="stylesheet" crossorigin href="./app.css">
+    <script>
+      const build = document.documentElement.dataset.build;
+      document.write('<script src="./avatars.js?v=' + build + '"><\/script>');
+      document.write('<link rel="stylesheet" crossorigin href="./app.css?v=' + build + '">');
+      document.write('<script type="module" crossorigin src="./app.js?v=' + build + '"><\/script>');
+      document.write('<script defer src="./motion.js?v=' + build + '"><\/script>');
+      document.write('<script defer src="./sync.js?v=' + build + '"><\/script>');
+      document.write('<script defer src="./learning-data.js?v=' + build + '"><\/script>');
+    </script>
   </head>
   <body>
     <div id="root"></div>
@@ -32,7 +39,7 @@
       <p style="margin:8px 0;font-size:13px;color:#5b675b">اضغط الزر لإصلاح النسخة المحفوظة، بياناتك لن تُحذف.</p>
       <button
         onclick="window.dhRepair()"
-        style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#B78A2E;color:#fff;font-size:14px"
+        style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#3F6B3F;color:#fff;font-size:14px"
       >
         إصلاح التطبيق
       </button>
@@ -74,7 +81,7 @@
         };
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.addEventListener("message", function (event) {
-            if (event.data && event.data.type === "nur-updated" && !window.__dhBooted) {
+            if (event.data && event.data.type === "dar-hafs-updated" && !window.__dhBooted) {
               location.reload();
             }
           });

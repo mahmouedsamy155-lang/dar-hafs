@@ -1,9 +1,14 @@
-const CACHE = "nur-v2";
+const CACHE = "dar-hafs-v82";
 const CORE = [
   "./",
   "./index.html",
   "./app.js",
   "./app.css",
+  "./motion.js",
+  "./sync.js",
+  "./learning-data.js",
+  "./content-workbook-v2-final.json",
+  "./content-book-v2-final.json",
   "./manifest.webmanifest",
   "./logo.png",
   "./icon-192.png",
@@ -39,7 +44,7 @@ self.addEventListener("activate", (event) => {
         self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
           clients.forEach((client) => {
             try {
-              client.postMessage({ type: "nur-updated", cache: CACHE });
+              client.postMessage({ type: "dar-hafs-updated", cache: CACHE });
             } catch {
               /* تجاهل */
             }
@@ -61,11 +66,11 @@ async function networkFirst(request) {
     const cached = (await cache.match("./index.html")) || (await cache.match("./"));
     if (cached && cached.status === 200) return cached;
     return new Response(
-      `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>نور الدين</title>
+      `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>دار حفص</title>
        <body style="font-family:system-ui;padding:24px;text-align:center">
        <h2>لا يوجد اتصال بالإنترنت</h2>
        <p>افتح التطبيق مرة واحدة مع اتصال حتى يعمل بعدها بدون إنترنت.</p>
-       <button onclick="location.reload()" style="padding:10px 18px;border-radius:10px;border:1px solid #B78A2E;background:#B78A2E;color:#fff">إعادة المحاولة</button>
+       <button onclick="location.reload()" style="padding:10px 18px;border-radius:10px;border:1px solid #3F6B3F;background:#3F6B3F;color:#fff">إعادة المحاولة</button>
        </body></html>`,
       { headers: { "Content-Type": "text/html; charset=utf-8" } }
     );
@@ -87,6 +92,18 @@ async function staleWhileRevalidate(request) {
   return new Response("", { status: 504 });
 }
 
+async function networkFirstAsset(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) cache.put(request, res.clone());
+    return res;
+  } catch {
+    const hit = await cache.match(request);
+    return hit || new Response("", { status: 504 });
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -98,5 +115,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (/\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(networkFirstAsset(req));
+    return;
+  }
   event.respondWith(staleWhileRevalidate(req));
 });
