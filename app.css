@@ -694,3 +694,21 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
 
 /* Keep the settings card's final controls clear of the fixed phone navigation. */
 @media(max-width:639px){main .dh-settings{padding-bottom:calc(76px + env(safe-area-inset-bottom))}main .dh-settings>.dh-card:last-child{margin-bottom:0}}
+
+/* v11.76.19: import review uses a neutral upload cue, never a delete warning. */
+.dh-cf-ic{color:#1f4a38}
+.dh-cf-ic.is-danger{color:#b23c30}
+.dh-import-review .dh-import-icon{background:rgba(201,162,39,.16);color:#1f4a38}
+.dh-import-review .dh-cf-card{max-height:min(86dvh,720px);overflow:auto;text-align:start}
+.dh-import-title{margin:0 0 8px;text-align:center;font-size:17px;font-weight:700;color:var(--color-primary,#1f4a38)}
+.dh-import-summary,.dh-import-existing{text-align:center;margin:0 0 10px;font-weight:600}
+.dh-import-types{max-height:112px;overflow:auto;margin:8px 0;padding:10px 12px;border:1px solid var(--color-border,#EDE9DF);border-radius:12px;background:var(--color-muted,#F7F5EF);font-size:12px;line-height:1.9}
+.dh-import-existing{padding:8px;border-radius:10px;background:rgba(201,162,39,.12)}
+.dh-import-options{display:grid;gap:8px;margin:12px 0}
+.dh-import-option{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--color-border,#EDE9DF);border-radius:12px;cursor:pointer}
+.dh-import-option:has(input:checked){border-color:var(--color-primary,#1f4a38);background:rgba(31,74,56,.06)}
+.dh-import-option input{margin-top:4px;accent-color:var(--color-primary,#1f4a38)}
+.dh-import-option span{display:grid;gap:3px;font-size:13px}
+.dh-import-option small{font-size:11px;line-height:1.6;color:var(--color-muted-foreground,#777)}
+.dh-import-caution{margin:8px 0 12px;font-size:11px;line-height:1.6;color:var(--color-muted-foreground,#777)}
+.dh-import-commit{background:var(--color-primary,#1f4a38)!important;color:var(--color-primary-foreground,#fff)!important}
