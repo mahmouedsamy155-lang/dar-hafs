@@ -735,3 +735,11 @@ main .dh-empty>div{background:#F1F4EF!important;color:#54705F!important}
 .cu-thumb canvas{width:min(100%,340px)!important;height:auto!important;max-height:220px;object-fit:contain;box-shadow:0 2px 8px rgba(31,74,56,.14)}
 .cu-card:has(.cu-name:text-is("كلاسيكي")) .cu-thumb{background:#F0EBDD}
 .cu-card:has(.cu-name:text-is("حديث")) .cu-thumb{background:#EAF1EF}
+
+/* v11.76.23: bracket print uses a dedicated A3 landscape sheet. */
+@media print{
+  html.dh-print-a3 @page{size:A3 landscape;margin:8mm}
+  html.dh-print-a3 body *{visibility:hidden!important}
+  html.dh-print-a3 #dh-bracket-sheet,html.dh-print-a3 #dh-bracket-sheet *{visibility:visible!important}
+  html.dh-print-a3 #dh-bracket-sheet{position:absolute;inset-inline-start:0;top:0;width:100%;max-width:none;break-inside:avoid}
+}
