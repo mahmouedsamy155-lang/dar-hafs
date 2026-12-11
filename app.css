@@ -580,3 +580,4 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
 .dh-attendance-save{white-space:nowrap;flex:none;padding-inline:.8rem!important;font-size:.78rem!important}
 @media(max-width:639px){.dh-pagehead:has(.dh-attendance-save){flex-wrap:nowrap;align-items:center;gap:8px}.dh-pagehead:has(.dh-attendance-save)>div:first-child{flex:1;min-width:0}.dh-pagehead:has(.dh-attendance-save) .page-title{font-size:clamp(19px,5vw,24px)}.dh-pagehead:has(.dh-attendance-save)>div:last-child{margin:0;flex:none}.dh-attendance-save{min-width:max-content}}
 .dh-attendance-save.dh-attendance-dirty{background:#C9A227!important;color:#fff!important;box-shadow:0 10px 22px -14px rgba(138,106,18,.9)!important}
+.dh-attendance-resume{margin:-8px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid #E5D5A4;background:#F3E9C8;color:#66500A;font-size:12px;font-weight:700;text-align:right}
