@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="v11.75.1">
+<html lang="ar" dir="rtl" data-build="v11.76.2">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="./logo.png" />
@@ -48,6 +48,8 @@
     <script>
       (function () {
         window.__dhBooted = false;
+        window.__dhBootError = "";
+        window.addEventListener("error", function (event) { window.__dhBootError = String(event.message || "script error") + (event.filename ? " @ " + event.filename + ":" + event.lineno : ""); });
         function show() {
           if (window.__dhBooted) return;
           var el = document.getElementById("dh-boot-error");
