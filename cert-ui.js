@@ -539,19 +539,37 @@ export function mount(host, api) {
     const close = () => { if (modal.parentNode) modal.parentNode.removeChild(modal); };
     const other = el('input', { class: 'cu-in', dir: 'ltr', placeholder: 'رقم آخر', style: 'flex:1' });
     const sendBtn = el('button', { class: 'cu-btn pri', disabled: true }, 'إرسال');
+    const waDigits = (phone) => {
+      let d = digits(phone);
+      if (d.startsWith('00')) d = d.slice(2);
+      if (d.startsWith('0')) d = `20${d.slice(1)}`;
+      return d;
+    };
+    const shareFile = async () => {
+      const blob = await E.toPNG(designOf(c), data);
+      const base = E.sanitizeFilename(E.fileBaseName(data) || 'certificate');
+      const file = new File([blob], `${base}.png`, { type: 'image/png' });
+      if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [file] })) {
+        E.saveBlob(blob, `${base}.png`);
+        api.toast?.('تم تنزيل الصورة. أرفقها يدويًا في واتساب.');
+        return;
+      }
+      await navigator.share({ files: [file], title: 'شهادة تقدير', text: `شهادة تقدير للطالب ${data.name || ''}` });
+    };
     const send = async (phone) => {
-      const d = digits(phone);
+      const d = waDigits(phone);
       if (d.length < 8) return;
-      close();
       const txt = `شهادة تقدير للطالب ${data.name || ''} من ${data.org || identity().org}${data.number ? ` — رقم ${data.number}` : ''}`;
-      try { await exportCert(c, 'png'); } catch (err) { /* the image download can be blocked; still open WhatsApp */ }
+      try { await exportCert(c, 'png'); } catch (err) { /* still open WhatsApp for the message text */ }
       window.open(`https://wa.me/${d}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+      api.toast?.('واتساب يفتح نص الرسالة فقط. أرفق صورة الشهادة التي تم تنزيلها.');
     };
     other.addEventListener('input', () => { sendBtn.disabled = digits(other.value).length < 8; });
     sendBtn.addEventListener('click', () => send(other.value));
     add(win, el('div', { class: 'cu-win-h' }, el('div', { class: 'cu-title', text: 'مشاركة' }),
       el('button', { class: 'cu-btn', onclick: close }, 'إغلاق')), body);
-    body.appendChild(el('div', { class: 'cu-sub', text: 'سيتم تحميل صورة الشهادة ثم فتح واتساب لإرسالها.' }));
+    body.appendChild(el('div', { class: 'cu-sub', text: 'اختيار رقم يفتح محادثة واتساب ويحمّل صورة الشهادة لتُرفقها يدويًا. أو استخدم مشاركة الصورة لاختيار واتساب من قائمة المشاركة.' }));
+    body.appendChild(el('button', { class: 'cu-btn pri', style: 'width:100%', onclick: shareFile }, 'مشاركة صورة الشهادة…'));
     const list = el('div', { style: 'display:flex;flex-direction:column;gap:.4rem;margin:.6rem 0' });
     for (const o of opts) {
       list.appendChild(el('button', { class: 'cu-btn', style: 'justify-content:space-between', onclick: () => send(o.phone) },
@@ -953,7 +971,7 @@ export function mount(host, api) {
           text: type === 'text' ? 'نص جديد' : '', x: 40, y: 45, w: type === 'text' ? 30 : 14, h: type === 'text' ? 8 : 14,
           rot: 0, z: (S.design.elements.reduce((m, e) => Math.max(m, e.z || 1), 1)) + 1,
           hidden: false, locked: false, src: null, font: E.ELEMENT_DEFAULTS.font, size: 22,
-          color: '#2B2A26', align: 'center', lineHeight: 1.6, letterSpacing: 0, bold: false, italic: false,
+          color: '#2B2A26', frame: { enabled: false, color: '#C9A227', width: 2 }, shadow: { enabled: false, color: 'rgba(0,0,0,.25)', blur: 6, x: 2, y: 2 }, align: 'center', lineHeight: 1.6, letterSpacing: 0, bold: false, italic: false,
           ...(extra || {}),
         };
         if (type === 'logo') { base.field = 'logo'; base.src = identity().logo; }
@@ -1009,7 +1027,31 @@ export function mount(host, api) {
         el('div', { class: 'cu-row3' }, field('العرض %', num('w', 2, 100)), field('الارتفاع %', num('h', 2, 100)), field('تدوير °', num('rot', -180, 180, '1'))),
         el('div', { class: 'cu-row' }, field('س %', num('x', 0, 100)), field('ص %', num('y', 0, 100))));
 
-      const parts = [grp];
+      const frame = e.frame || (e.frame = { enabled: false, color: '#C9A227', width: 2 });
+      const shadow = e.shadow || (e.shadow = { enabled: false, color: 'rgba(0,0,0,.25)', blur: 6, x: 2, y: 2 });
+      const frameOn = el('input', { type: 'checkbox', checked: !!frame.enabled });
+      frameOn.addEventListener('change', () => { pushHistory(); frame.enabled = frameOn.checked; paint(); });
+      const frameColor = el('input', { type: 'color', value: frame.color || '#C9A227' });
+      frameColor.addEventListener('input', () => { frame.color = frameColor.value; paint(); pushHistory(); });
+      const frameWidth = el('input', { class: 'cu-num', type: 'number', min: '0.5', max: '20', step: '0.5', value: frame.width || 2, dir: 'ltr' });
+      frameWidth.addEventListener('input', () => { frame.width = Number(frameWidth.value) || 2; paint(); pushHistory(); });
+      const shadowOn = el('input', { type: 'checkbox', checked: !!shadow.enabled });
+      shadowOn.addEventListener('change', () => { pushHistory(); shadow.enabled = shadowOn.checked; paint(); });
+      const shadowColor = el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(shadow.color || '') ? shadow.color : '#666666' });
+      shadowColor.addEventListener('input', () => { shadow.color = `${shadowColor.value}99`; paint(); pushHistory(); });
+      const shadowBlur = el('input', { class: 'cu-num', type: 'number', min: '0', max: '40', value: shadow.blur ?? 6, dir: 'ltr' });
+      shadowBlur.addEventListener('input', () => { shadow.blur = Number(shadowBlur.value) || 0; paint(); pushHistory(); });
+      const shadowX = el('input', { class: 'cu-num', type: 'number', min: '-30', max: '30', value: shadow.x ?? 2, dir: 'ltr' });
+      shadowX.addEventListener('input', () => { shadow.x = Number(shadowX.value) || 0; paint(); pushHistory(); });
+      const shadowY = el('input', { class: 'cu-num', type: 'number', min: '-30', max: '30', value: shadow.y ?? 2, dir: 'ltr' });
+      shadowY.addEventListener('input', () => { shadow.y = Number(shadowY.value) || 0; paint(); pushHistory(); });
+      const decoration = el('div', { class: 'cu-sec' }, el('div', { class: 'cu-sec-t', text: 'إطار وظل العنصر المحدد' }),
+        el('label', { class: 'cu-chk' }, frameOn, 'تفعيل الإطار'),
+        el('div', { class: 'cu-row' }, field('لون الإطار', frameColor), field('سمك الإطار', frameWidth)),
+        el('label', { class: 'cu-chk' }, shadowOn, 'تفعيل الظل'),
+        el('div', { class: 'cu-row' }, field('لون الظل', shadowColor), field('تمويه الظل', shadowBlur)),
+        el('div', { class: 'cu-row' }, field('إزاحة أفقية', shadowX), field('إزاحة رأسية', shadowY)));
+      const parts = [grp, decoration];
       if (e.type === 'text') {
         const ta = el('textarea', { class: 'cu-ta' }); ta.value = e.text || '';
         ta.addEventListener('input', () => { e.text = ta.value; paint(); pushHistory(); });
@@ -1025,20 +1067,20 @@ export function mount(host, api) {
         const italic = el('input', { type: 'checkbox', checked: !!e.italic });
         italic.addEventListener('change', () => { e.italic = italic.checked; paint(); pushHistory(); });
         const alignSel = selDom({ value: e.align, options: [['right', 'يمين'], ['center', 'وسط'], ['left', 'يسار']], onChange: (v) => { e.align = v; paint(); pushHistory(); } });
-        const col = el('input', { type: 'color', value: e.color || '#2B2A26', style: 'width:2.2rem;height:1.7rem;border:1px solid #D8D3C4;border-radius:.35rem;background:#fff' });
-        col.addEventListener('input', () => { e.color = col.value; hex.value = col.value; paint(); pushHistory(); });
+        const colorValue = el('input', { type: 'color', value: e.color || '#2B2A26', style: 'width:2.2rem;height:1.7rem;border:1px solid #D8D3C4;border-radius:.35rem;background:#fff' });
+        colorValue.addEventListener('input', () => { e.color = colorValue.value; hex.value = colorValue.value; paint(); pushHistory(); });
         const hex = el('input', { class: 'cu-in', value: e.color || '#2B2A26', dir: 'ltr' });
-        hex.addEventListener('change', () => { e.color = hex.value; col.value = hex.value; paint(); pushHistory(); });
+        hex.addEventListener('change', () => { e.color = hex.value; colorValue.value = hex.value; paint(); pushHistory(); });
         const grad = el('input', { type: 'checkbox', checked: !!e.gradient });
         grad.addEventListener('change', () => { e.gradient = grad.checked ? { from: e.color || '#2B2A26', to: '#C9A227' } : null; paint(); pushHistory(); });
-        const sw = el('div', { class: 'cu-sw' }, ...E.SWATCHES.map((c) => el('button', { style: `background:${c}`, title: c, onclick: () => { e.color = c; hex.value = c; col.value = c; paint(); pushHistory(); } })));
+        const sw = el('div', { class: 'cu-sw' }, ...E.SWATCHES.map((c) => el('button', { style: `background:${c}`, title: c, onclick: () => { e.color = c; hex.value = c; colorValue.value = c; paint(); pushHistory(); } })));
         parts.push(el('div', { class: 'cu-sec' },
           el('div', { class: 'cu-sec-t', text: 'النص' }),
           ta,
           el('div', { class: 'cu-row' }, field('الخط', fontSel), field('حجم الخط', size)),
           el('div', { class: 'cu-row3' }, field('تباعد الأسطر', lh), field('تباعد الحروف', ls), field('محاذاة', alignSel)),
           el('div', { class: 'cu-acts' }, el('label', { class: 'cu-chk' }, bold, 'عريض'), el('label', { class: 'cu-chk' }, italic, 'مائل')),
-          field('لون نص', el('div', { style: 'display:flex;gap:.3rem' }, col, hex)),
+          field('لون نص', el('div', { style: 'display:flex;gap:.3rem' }, colorValue, hex)),
           sw,
           el('label', { class: 'cu-chk' }, grad, 'تدرج لوني')));
       } else {

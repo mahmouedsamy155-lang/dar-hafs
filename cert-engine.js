@@ -611,12 +611,26 @@ function drawTextElement(ctx, el, d, data, opts) {
   }
 
   ctx.save();
+  if (el.shadow && el.shadow.enabled) {
+    ctx.shadowColor = el.shadow.color || 'rgba(0,0,0,.25)';
+    ctx.shadowBlur = Math.max(0, num(el.shadow.blur, 6));
+    ctx.shadowOffsetX = num(el.shadow.x, 2);
+    ctx.shadowOffsetY = num(el.shadow.y, 2);
+  }
   if (el.rot) {
     const cx = boxX + boxW / 2;
     const cy = boxY + boxH / 2;
     ctx.translate(cx, cy);
     ctx.rotate((el.rot * Math.PI) / 180);
     ctx.translate(-cx, -cy);
+  }
+  if (el.frame && el.frame.enabled) {
+    ctx.save();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = el.frame.color || IDENTITY_DEFAULTS.gold;
+    ctx.lineWidth = Math.max(0.5, num(el.frame.width, 2));
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+    ctx.restore();
   }
   if (opts.clipText) {
     ctx.beginPath();
@@ -696,12 +710,26 @@ function drawImageElement(ctx, el, d, data) {
   const h = img.height * ratio;
 
   ctx.save();
+  if (el.shadow && el.shadow.enabled) {
+    ctx.shadowColor = el.shadow.color || 'rgba(0,0,0,.25)';
+    ctx.shadowBlur = Math.max(0, num(el.shadow.blur, 6));
+    ctx.shadowOffsetX = num(el.shadow.x, 2);
+    ctx.shadowOffsetY = num(el.shadow.y, 2);
+  }
   if (el.rot) {
     const cx = boxX + boxW / 2;
     const cy = boxY + boxH / 2;
     ctx.translate(cx, cy);
     ctx.rotate((el.rot * Math.PI) / 180);
     ctx.translate(-cx, -cy);
+  }
+  if (el.frame && el.frame.enabled) {
+    ctx.save();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = el.frame.color || IDENTITY_DEFAULTS.gold;
+    ctx.lineWidth = Math.max(0.5, num(el.frame.width, 2));
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+    ctx.restore();
   }
   ctx.drawImage(img, boxX + (boxW - w) / 2, boxY + (boxH - h) / 2, w, h);
   ctx.restore();
