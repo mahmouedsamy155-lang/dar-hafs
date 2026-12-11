@@ -387,7 +387,7 @@ export function mount(host, api) {
     }
     add(wrap, el('div', { class: 'cu-sec' }, ptitle, pgrid));
     if (!S.templates.length) {
-      wrap.appendChild(el('div', { class: 'cu-sec' }, el('div', { class: 'cu-sec-t', text: 'قوالبك المحفوظة' }), el('div', { class: 'cu-empty', text: 'لا توجد بيانات بعد' })));
+      wrap.appendChild(el('div', { class: 'cu-sec' }, el('div', { class: 'cu-sec-t', text: 'قوالبك المحفوظة' }), el('div', { class: 'cu-empty', text: 'لا توجد قوالب محفوظة بعد. اختر قالبًا جاهزًا أعلاه ثم احفظه كقالب للدار، أو ابدأ بقالب جديد.' })));
       return wrap;
     }
     const grid = el('div', { class: 'cu-grid' });
@@ -441,7 +441,7 @@ export function mount(host, api) {
     function paintCerts() {
       clear(grid);
       const rows = [...S.certs].filter(matches).reverse();
-      if (!rows.length) { grid.appendChild(el('div', { class: 'cu-empty', text: 'لا توجد بيانات بعد' })); return; }
+      if (!rows.length) { grid.appendChild(el('div', { class: 'cu-empty', text: 'لا توجد شهادات منشأة في هذه القائمة. استخدم زر «إنشاء شهادة» أو «استخدام القالب» للبدء.' })); return; }
       for (const c of rows) {
         const thumb = el('div', { class: 'cu-thumb', onclick: () => previewModal(designOf(c), dataOf(c)) });
         const cv = el('canvas');

@@ -678,3 +678,16 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
 @media(max-width:639px){
  .dh-modal-card.dh-msheet:has(.dh-modal-body form) .dh-modal-body form>:last-child:has(>button[type=submit]){position:sticky!important;bottom:-16px!important;z-index:15!important;background:#fff!important;isolation:isolate;box-shadow:0 -10px 18px rgba(43,42,38,.08)!important;padding:12px 18px calc(14px + env(safe-area-inset-bottom))!important;margin:0 -18px -16px!important}
 }
+
+/* Restore content flow when an empty-state helper is shown in summary cards. */
+.dh-empty-context{line-height:1.65;color:#746C5D}
+.dh-empty-context strong{display:block;color:#4F493F;font-size:13px}
+@media(max-width:639px){
+  .dh-cert-card{max-width:100%;min-width:0}
+  main .dh-pagehead-actions{max-width:100%}
+  .dh-chart-empty{min-height:112px}
+}
+@media(prefers-reduced-motion:no-preference){
+  main > div{animation-duration:260ms;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  main .dh-card,main .dh-att-row{animation-duration:220ms}
+}
