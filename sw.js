@@ -1,4 +1,4 @@
-const CACHE = "dar-hafs-v104";
+const CACHE = "dar-hafs-v105";
 const CORE = [
   "./",
   "./index.html",
@@ -64,7 +64,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("dar-hafs-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
       .then(() =>
         self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
