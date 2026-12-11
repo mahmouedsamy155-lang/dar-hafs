@@ -712,3 +712,17 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
 .dh-import-option small{font-size:11px;line-height:1.6;color:var(--color-muted-foreground,#777)}
 .dh-import-caution{margin:8px 0 12px;font-size:11px;line-height:1.6;color:var(--color-muted-foreground,#777)}
 .dh-import-commit{background:var(--color-primary,#1f4a38)!important;color:var(--color-primary-foreground,#fff)!important}
+
+/* v11.76.20: shared heading scale and page rhythm across primary screens. */
+main .dh-pagehead{margin-bottom:16px;gap:10px}
+main .dh-pagehead .page-title{font-size:24px;line-height:1.25;letter-spacing:0}
+main .dh-pagehead>div:first-child>p{font-size:12px;line-height:1.55}
+main .dh-pagehead:has(.dh-attendance-save) .page-title{font-size:24px}
+main .dh-hero{margin-bottom:16px;padding:18px 20px 20px}
+main .dh-hero-title{font-size:24px;line-height:1.25}
+main .cu-head{gap:10px;margin-bottom:16px}
+main .cu-title{font-size:24px;line-height:1.25}
+main .cu-sub{font-size:12px;line-height:1.55}
+main .cu-tabs{margin-bottom:12px}
+main .cu-grid{gap:12px}
+@media(max-width:639px){main .dh-pagehead{margin-bottom:16px}main .dh-hero{padding:16px 18px 18px}}
