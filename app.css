@@ -691,3 +691,6 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
   main > div{animation-duration:260ms;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
   main .dh-card,main .dh-att-row{animation-duration:220ms}
 }
+
+/* Keep the settings card's final controls clear of the fixed phone navigation. */
+@media(max-width:639px){main .dh-settings{padding-bottom:calc(76px + env(safe-area-inset-bottom))}main .dh-settings>.dh-card:last-child{margin-bottom:0}}
