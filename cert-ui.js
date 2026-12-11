@@ -222,10 +222,15 @@ const CSS = `
 .cu-ta{min-height:5.2rem;resize:vertical}
 .cu-lab{font-size:.72rem;color:#5D5B52;display:block;margin-bottom:.15rem}
 .cu-empty{padding:2rem;text-align:center;color:#6B6A62;font-size:.85rem}
-.cu-modal{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:.5rem;overflow:auto}
-.cu-win{background:#FBF8F0;border-radius:.7rem;width:100%;max-width:1320px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.cu-win-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .8rem;border-bottom:1px solid #E4DFD0;background:#fff}
-.cu-win-b{overflow:auto;padding:.6rem .8rem 1rem}
+.cu-modal{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:clamp(.5rem,2vh,1rem);overflow:hidden;overscroll-behavior:contain}
+.cu-win{background:#FBF8F0;border-radius:.7rem;width:100%;max-width:1320px;max-height:calc(100dvh - 1rem);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.cu-win-h{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .8rem;border-bottom:1px solid #E4DFD0;background:#fff}
+.cu-win-b{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:.6rem .8rem 1rem}
+.cu-share-foot{flex:0 0 auto;padding:.6rem .8rem .8rem;border-top:1px solid #E4DFD0;background:#FBF8F0;display:grid;gap:.4rem}
+.cu-share-row{display:flex;gap:.4rem;min-width:0}
+.cu-share-row .cu-in{min-width:0}
+body:has(.cu-modal) .dh-toasts{display:none!important}
+@media(max-width:639px){.cu-modal{padding:.25rem}.cu-win{max-height:calc(100dvh - .5rem);border-radius:.6rem}.cu-win-h{padding:.5rem .65rem}.cu-win-b{padding:.55rem .65rem .8rem}}
 .cu-cols{display:grid;gap:.6rem;grid-template-columns:1fr}
 @media(min-width:1000px){.cu-cols{grid-template-columns:1fr 360px}}
 .cu-stagewrap{background:#EFEAD9;border:1px solid #E4DFD0;border-radius:.5rem;padding:.5rem;display:flex;justify-content:center;align-items:flex-start;overflow:auto}
@@ -536,6 +541,7 @@ export function mount(host, api) {
     const win = el('div', { class: 'cu-win', style: 'max-width:420px' });
     const body = el('div', { class: 'cu-win-b' });
     const modal = el('div', { class: 'cu-modal' }, win);
+    const foot = el('div', { class: 'cu-share-foot' });
     const close = () => { if (modal.parentNode) modal.parentNode.removeChild(modal); };
     const other = el('input', { class: 'cu-in', dir: 'ltr', placeholder: 'رقم آخر', style: 'flex:1' });
     const sendBtn = el('button', { class: 'cu-btn pri', disabled: true }, 'إرسال');
@@ -560,8 +566,9 @@ export function mount(host, api) {
       const d = waDigits(phone);
       if (d.length < 8) return;
       const txt = `شهادة تقدير للطالب ${data.name || ''} من ${data.org || identity().org}${data.number ? ` — رقم ${data.number}` : ''}`;
-      try { await exportCert(c, 'png'); } catch (err) { /* still open WhatsApp for the message text */ }
-      window.open(`https://wa.me/${d}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+      const waUrl = `https://wa.me/${d}?text=${encodeURIComponent(txt)}`;
+      window.open(waUrl, '_blank', 'noopener');
+      try { await exportCert(c, 'png'); } catch (err) { /* WhatsApp text still opened; image may need a manual download */ }
       api.toast?.('واتساب يفتح نص الرسالة فقط. أرفق صورة الشهادة التي تم تنزيلها.');
     };
     other.addEventListener('input', () => { sendBtn.disabled = digits(other.value).length < 8; });
@@ -569,7 +576,7 @@ export function mount(host, api) {
     add(win, el('div', { class: 'cu-win-h' }, el('div', { class: 'cu-title', text: 'مشاركة' }),
       el('button', { class: 'cu-btn', onclick: close }, 'إغلاق')), body);
     body.appendChild(el('div', { class: 'cu-sub', text: 'اختيار رقم يفتح محادثة واتساب ويحمّل صورة الشهادة لتُرفقها يدويًا. أو استخدم مشاركة الصورة لاختيار واتساب من قائمة المشاركة.' }));
-    body.appendChild(el('button', { class: 'cu-btn pri', style: 'width:100%', onclick: shareFile }, 'مشاركة صورة الشهادة…'));
+    foot.appendChild(el('button', { class: 'cu-btn pri', style: 'width:100%', onclick: shareFile }, 'مشاركة صورة الشهادة…'));
     const list = el('div', { style: 'display:flex;flex-direction:column;gap:.4rem;margin:.6rem 0' });
     for (const o of opts) {
       list.appendChild(el('button', { class: 'cu-btn', style: 'justify-content:space-between', onclick: () => send(o.phone) },
@@ -577,7 +584,8 @@ export function mount(host, api) {
     }
     if (!opts.length) list.appendChild(el('div', { class: 'cu-sub', text: 'لا توجد أرقام محفوظة لهذا الطالب' }));
     body.appendChild(list);
-    body.appendChild(el('div', { style: 'display:flex;gap:.4rem' }, other, sendBtn));
+    foot.appendChild(el('div', { class: 'cu-share-row' }, other, sendBtn));
+    win.appendChild(foot);
     document.body.appendChild(modal);
   }
   async function zipAll() {
