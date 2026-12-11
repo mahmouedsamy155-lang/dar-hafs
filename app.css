@@ -669,7 +669,3 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
  .dh-modal-body form>:last-child:has(>button[type=submit]){position:sticky!important;left:auto!important;transform:none!important;bottom:0!important;z-index:5!important;background:var(--card,#fff)!important;padding:12px 18px max(14px,env(safe-area-inset-bottom))!important;border-top:1px solid var(--border,#EDE4CE)!important;margin:0 -18px -16px!important;width:calc(100% + 36px)!important;box-sizing:border-box!important}
  .dh-modal-body form>:last-child:has(>button[type=submit])>button{flex:none!important}
 }
-
-/* Let the added desktop organization shortcut scroll with the sidebar; preserve five fixed mobile tabs. */
-@media(min-width:1024px){.dh-nav-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:1023px){.dh-nav-grid a[href$="#/identity"]{display:none}}
