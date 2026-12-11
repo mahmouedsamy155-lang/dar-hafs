@@ -609,7 +609,7 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
   .dh-modal-body:has(.dh-student-form-actions) form{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr)!important;row-gap:8px!important}
   .dh-modal-body:has(.dh-student-form-actions) form>*{min-width:0;max-width:100%;box-sizing:border-box;grid-column:1!important}
   .dh-modal-body:has(.dh-student-form-actions) .dh-avpick{width:100%;max-width:100%;min-width:0}
-  .dh-modal-body:has(.dh-student-form-actions) .dh-avpick-row{display:grid!important;direction:ltr!important;grid-template-columns:repeat(5,48px)!important;grid-template-rows:48px 48px!important;grid-auto-rows:48px!important;align-items:center;justify-content:center;gap:6px;width:100%;height:114px;min-height:114px;max-height:114px;overflow:visible!important;padding:0!important}
+  .dh-modal-body:has(.dh-student-form-actions) .dh-avpick-row{display:grid!important;direction:ltr!important;grid-template-columns:repeat(5,48px)!important;grid-template-rows:repeat(4,48px)!important;grid-auto-rows:48px!important;align-items:center;justify-content:center;gap:6px;width:100%;height:auto;min-height:0;max-height:none;overflow:visible!important;padding:0!important}
   .dh-modal-body:has(.dh-student-form-actions) .dh-avpick-item{display:block;flex:none!important;width:48px!important;height:48px!important;min-width:48px;min-height:48px}
   .dh-modal-body form>.dh-student-form-actions{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%;margin:0!important;grid-column:1!important}
   .dh-modal-body form>.dh-student-form-actions>*{width:112px!important;min-width:112px!important;max-width:112px!important;margin:0 auto!important}
@@ -629,11 +629,11 @@ main .dh-chip,main .dh-seg-btn,main td{transition:background var(--dh-fast) var(
   .dh-att-top>.dh-att-notes{width:100%;max-width:100%;min-width:0;margin-inline-start:0;box-sizing:border-box}
 }
 /* Unified avatar frame and missing-photo fallback. */
-.dh-avatar-frame,.dh-card-avatar,.dh-avatar-fallback{width:48px!important;height:48px!important;box-sizing:border-box}.dh-avatar-frame,.dh-card-avatar{border-radius:50%!important;overflow:hidden!important;background:#F7F2E6!important;border:2px solid #E3D4AD!important;box-shadow:0 0 0 2px #DCE9E1!important;object-fit:cover!important}
-.dh-avatar-fallback{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:#DCE9E1;color:#1F4A38;border:2px solid #E3D4AD;box-shadow:0 0 0 2px #F7F2E6;font-family:inherit;font-weight:800;line-height:1}
-.dh-avatar-fallback img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dh-avatar-frame,.dh-card-avatar,.dh-avatar-fallback{box-sizing:border-box}.dh-avatar-frame,.dh-card-avatar{border-radius:13px!important;overflow:hidden!important;background:#F7F2E6!important;border:2px solid #E3D4AD!important;box-shadow:0 0 0 2px #DCE9E1!important;object-fit:cover!important}
+.dh-avatar-fallback{display:inline-grid;place-items:center;flex:none;width:48px;height:48px;border-radius:13px;background:#DCE9E1;color:#1F4A38;border:2px solid #E3D4AD;box-shadow:0 0 0 2px #F7F2E6;font-family:inherit;font-weight:800;line-height:1}
+.dh-avatar-fallback img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .dh-avpick-row{align-items:center}
-.dh-avpick-item{width:48px!important;height:48px!important;border-radius:50%!important;overflow:hidden!important;background:#F7F2E6!important;border:2px solid #E3D4AD!important;box-shadow:0 0 0 2px #DCE9E1!important}
+.dh-avpick-item{width:48px!important;height:48px!important;border-radius:13px!important;overflow:hidden!important;background:#F7F2E6!important;border:2px solid #E3D4AD!important;box-shadow:0 0 0 2px #DCE9E1!important}
 .dh-avpick-item img{width:100%;height:100%;object-fit:cover}
 .dh-modal-body .dh-avpick-item{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}
 @media(max-width:639px){.dh-modal-body:has(.dh-student-form-actions) .dh-avpick-item{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}}
