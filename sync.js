@@ -144,7 +144,7 @@
               reject(new Error(msg));
             }
           });
-          tokenClient.requestAccessToken(interactive ? { prompt: "" } : { prompt: "" });
+          tokenClient.requestAccessToken(interactive ? { prompt: "" } : { prompt: "none" });
         } catch (e) { reject(e); }
       });
     });
@@ -270,8 +270,9 @@
     inSync = true;
     try {
       if (!readToken()) {
-        if (!interactive) throw new Error("NO_TOKEN");
-        await requestToken(true);
+        var renewed = null;
+        try { renewed = await requestToken(!!interactive); } catch (e0) { renewed = null; }
+        if (!renewed) { if (!interactive) throw new Error("NO_TOKEN"); }
       }
       var localBackup = await st.backup();
       var beforeJson = JSON.stringify((localBackup && localBackup.data) || {});
