@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="v11.76.71">
+<html lang="ar" dir="rtl" data-build="v11.76.72">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="./logo.png" />
@@ -87,6 +87,96 @@
             }
           });
         }
+      })();
+    </script>
+    <script>
+      /* in-app browser warning + unsynced-changes chip (v11.72) */
+      (function () {
+        try {
+          var ua = navigator.userAgent || "";
+          var inApp = /(WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Line\/|Twitter|TikTok|Snapchat)/i.test(ua);
+          var KEY = "darhafs.inapp.dismissed";
+          var dismissed = 0;
+          try { dismissed = Number(localStorage.getItem(KEY) || 0) || 0; } catch (e) {}
+          if (inApp && Date.now() - dismissed > 7 * 24 * 3600 * 1000) {
+            var bar = document.createElement("div");
+            bar.id = "dh-inapp";
+            bar.setAttribute("dir", "rtl");
+            bar.style.cssText = "position:fixed;inset-inline:8px;top:8px;z-index:70;background:#FFF8E7;border:1px solid #C9A227;border-radius:14px;padding:10px 12px;font-family:Cairo,system-ui,sans-serif;font-size:12.5px;line-height:1.6;color:#243024;box-shadow:0 8px 24px -12px rgba(31,58,42,.45)";
+            var msg = document.createElement("div");
+            msg.textContent = "أنت فاتح التطبيق جوه واتساب. تسجيل الدخول بجوجل والنسخ الاحتياطي مش بيشتغلوا جوه المتصفح ده — افتحه في كروم أو سفاري عشان بياناتك تتزامن.";
+            bar.appendChild(msg);
+            var row = document.createElement("div");
+            row.style.cssText = "display:flex;gap:8px;margin-top:8px;justify-content:flex-end";
+            var copy = document.createElement("button");
+            copy.type = "button";
+            copy.textContent = "انسخ الرابط";
+            copy.style.cssText = "padding:6px 12px;border-radius:10px;border:0;background:#3F6B3F;color:#fff;font-size:12px;font-family:inherit";
+            copy.onclick = function () {
+              var url = location.href;
+              var done = function () { copy.textContent = "اتنسخ"; setTimeout(function () { copy.textContent = "انسخ الرابط"; }, 1800); };
+              try {
+                if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, function () {}); return; }
+              } catch (e) {}
+              try {
+                var t = document.createElement("textarea");
+                t.value = url; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done();
+              } catch (e) {}
+            };
+            var close = document.createElement("button");
+            close.type = "button";
+            close.textContent = "إغلاق";
+            close.style.cssText = "padding:6px 12px;border-radius:10px;border:1px solid #C9A227;background:transparent;color:#3F6B3F;font-size:12px;font-family:inherit";
+            close.onclick = function () {
+              try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+              bar.remove();
+            };
+            row.appendChild(copy); row.appendChild(close);
+            bar.appendChild(row);
+            var mount = function () { if (document.body) document.body.appendChild(bar); };
+            if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+          }
+        } catch (e) {}
+
+        /* unsynced-changes chip: visible on whatever screen he is on */
+        (function () {
+          var chip = null, tries = 0;
+          function ensure() {
+            if (chip && document.body.contains(chip)) return chip;
+            chip = document.createElement("button");
+            chip.type = "button";
+            chip.id = "dh-pending";
+            chip.setAttribute("dir", "rtl");
+            chip.style.cssText = "position:fixed;inset-inline:auto;left:50%;transform:translateX(-50%);bottom:84px;z-index:65;display:none;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid #C9A227;background:#FFF8E7;color:#243024;font-family:Cairo,system-ui,sans-serif;font-size:12px;font-weight:600;box-shadow:0 10px 24px -14px rgba(31,58,42,.5)";
+            chip.onclick = function () {
+              try {
+                if (window.dhSync && window.dhSync.syncNow) {
+                  chip.textContent = "بجاري المزامنة…";
+                  window.dhSync.syncNow().catch(function () {});
+                }
+              } catch (e) {}
+            };
+            document.body.appendChild(chip);
+            return chip;
+          }
+          function render(st) {
+            var el = ensure();
+            var show = !!(st && st.pending && st.status === "signed-in");
+            if (!show) { el.style.display = "none"; return; }
+            el.style.display = "inline-flex";
+            el.textContent = st.busy ? "بجاري المزامنة…" : "تغييرات لسه ما وصلتش لجوجل · اضغط للمزامنة";
+          }
+          function boot() {
+            if (!window.dhSync) {
+              if (++tries > 200) return;
+              return setTimeout(boot, 150);
+            }
+            try { window.dhSync.subscribe(function (st) { render(st); }); } catch (e) {}
+            try { render(window.dhSync.get()); } catch (e) {}
+          }
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+          else boot();
+        })();
       })();
     </script>
   </body>
