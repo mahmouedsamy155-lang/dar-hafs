@@ -1,5 +1,7 @@
 /* v11.14 Google sign-in + Drive appDataFolder sync for دار حفص.
-   - token lives in memory + sessionStorage only (never localStorage)
+   - token lives in memory and localStorage (darhafs.session-token) so the
+     session survives closing the app; a token left in the old sessionStorage
+     is moved over once on first read
    - file: appDataFolder / dar-hafs.json
    - merge on updatedAt with a device id: pull, merge, push
    - locked to one account; everything degrades when offline or signed out
@@ -22,7 +24,7 @@
   var FOCUS_GAP = 20000;
   var HEARTBEAT = 5 * 60 * 1000;
 
-  var state = { status: "signed-out", email: "", name: "", lastSync: null, busy: false, error: "", note: "" };
+  var state = { status: "signed-out", email: "", name: "", lastSync: null, busy: false, error: "", note: "", pending: false };
   var sessionRestored = false;
   var listeners = [];
   var token = null;
@@ -293,7 +295,7 @@
       writeIds(idsOf(merged.data));
       dirty = false;
       if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
-      set({ busy: false, lastSync: new Date().toISOString(), error: "", note: "" });
+      set({ busy: false, lastSync: new Date().toISOString(), error: "", note: "", pending: false });
       try { window.dispatchEvent(new CustomEvent("dh-sync-done", { detail: { updatedAt: merged.updatedAt } })); } catch (e) {}
       if (opts.reload) {
         try { window.dispatchEvent(new Event("dh-data-reload")); } catch (e) {}
@@ -341,6 +343,7 @@
   function onLocalChange() {
     if (inSync) return;
     dirty = true;
+    if (state.status === "signed-in") set({ pending: true });
     schedulePush();
   }
 
@@ -367,7 +370,7 @@
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
     dirty = false;
-    set({ status: "signed-out", email: "", name: "", lastSync: null, busy: false, error: silent ? "" : "", note: "" });
+    set({ status: "signed-out", email: "", name: "", lastSync: null, busy: false, error: silent ? "" : "", note: "", pending: false });
   }
 
   function signIn() {
