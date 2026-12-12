@@ -151,3 +151,29 @@
   });
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
+
+/* v11.76.56: انتقال ناعم بين الصفحات (200ms) - يحترم تقليل الحركة */
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (reduce) return;
+  var last = "";
+  function paint() {
+    var main = document.querySelector("main");
+    if (!main) return;
+    var el = main.firstElementChild;
+    if (!el) return;
+    el.classList.remove("dh-page-in");
+    void el.offsetWidth;
+    el.classList.add("dh-page-in");
+    setTimeout(function () { try { el.classList.remove("dh-page-in"); } catch (e) {} }, 420);
+  }
+  function onRoute() {
+    var h = location.hash || "";
+    if (h === last) return;
+    last = h;
+    setTimeout(paint, 40);
+  }
+  window.addEventListener("hashchange", onRoute);
+  setTimeout(onRoute, 500);
+})();
