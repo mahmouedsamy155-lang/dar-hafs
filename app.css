@@ -2580,3 +2580,6 @@ html.dark .dh-table td .dh-chip-danger { color: #F2A79E !important; }
 /* كارت الفصل: سطر المواعيد يلتف بدل ما يتقطع */
 main .dh-cc-id .dh-cc-sub { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.5 !important; }
 main .dh-cc-bottom { flex-wrap: wrap; }
+
+/* v11.76.64: كارت الفصل — عمود الأيقونة يبقى بعرض الأيقونة (44px) عشان الاسم ما يركبش عليها */
+main .dh-cc-top { grid-template-columns: 44px minmax(0, 1fr) auto !important; }
