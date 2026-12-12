@@ -1,4 +1,4 @@
-const CACHE = "dar-hafs-v144";
+const CACHE = "dar-hafs-v145";
 const CORE = [
   "./",
   "./index.html",
