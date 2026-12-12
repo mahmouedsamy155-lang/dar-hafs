@@ -177,3 +177,49 @@
   window.addEventListener("hashchange", onRoute);
   setTimeout(onRoute, 500);
 })();
+
+/* v11.76.66: نبضة خفيفة مع كل ضغطة على زر/أيقونة، وتأكيد بصري بعد الحفظ */
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (reduce) return;
+  document.addEventListener("pointerdown", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el = t.closest("button, [role='button'], .dh-btn, .dh-chip-btn, a[href]");
+    if (!el) return;
+    el.classList.remove("dh-tap");
+    void el.offsetWidth;
+    el.classList.add("dh-tap");
+    setTimeout(function () { el.classList.remove("dh-tap"); }, 240);
+  }, true);
+})();
+
+/* v11.76.66: تأكيد بصري لتسجيل الحضور وحفظ الاشتراك */
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (reduce) return;
+  function pulse(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, ms);
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var seg = t.closest(".dh-seg-btn");
+    if (seg) {
+      pulse(seg, "dh-att-pop", 360);
+      var attRow = seg.closest("tr, .dh-att-row, .dh-card, .rounded-xl");
+      pulse(attRow || seg, "dh-row-saved", 560);
+    }
+    var save = t.closest(".dh-attendance-save, .dh-sub2 button, .dh-sub-row button, .dh-items-cell button");
+    if (save) {
+      var row = save.closest(".dh-sub2, .dh-sub-row, tr");
+      pulse(row || save, "dh-row-saved", 620);
+    }
+  }, true);
+})();
