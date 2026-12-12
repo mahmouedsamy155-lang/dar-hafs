@@ -2611,3 +2611,7 @@ main .dh-cc-top { grid-template-columns: 44px minmax(0, 1fr) auto !important; }
 @media (prefers-reduced-motion: reduce) {
   .dh-att-pop, .dh-row-saved { animation: none !important; }
 }
+
+/* v11.76.67: أيقونة الرقم أصغر شوية عشان ما تضغطش اسم الطالب في الكارت */
+main .dh-pa { width: 19px !important; height: 19px !important; margin-inline-start: 3px; }
+main .dh-pa svg { width: 12px !important; height: 12px !important; }
