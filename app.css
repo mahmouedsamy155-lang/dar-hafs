@@ -2615,3 +2615,30 @@ main .dh-cc-top { grid-template-columns: 44px minmax(0, 1fr) auto !important; }
 /* v11.76.67: أيقونة الرقم أصغر شوية عشان ما تضغطش اسم الطالب في الكارت */
 main .dh-pa { width: 19px !important; height: 19px !important; margin-inline-start: 3px; }
 main .dh-pa svg { width: 12px !important; height: 12px !important; }
+
+/* v11.76.68: اسم الطالب في الكارت على الموبايل — الرقم ينزل سطر لوحده بدل ما يقطع الاسم */
+@media (max-width: 430px) {
+  main .dh-card a:has(> .dh-sc-phone) { flex-wrap: wrap; row-gap: 3px; }
+  main .dh-card a:has(> .dh-sc-phone) > .dh-sc-phone { flex: 1 1 100%; order: 9; font-size: 12.5px; }
+}
+
+/* v11.76.68: الزجاج بقى زجاج فعلاً — حافة وإضاءة علوية وظل خفيف، والأيقونات واضحة في الليلي */
+html.glass-mode .dh-card,
+html.glass-mode .bg-card,
+html.glass-mode .dh-misc-card {
+  background: rgba(255, 255, 255, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.62) !important;
+  box-shadow: 0 14px 30px -22px rgba(31, 74, 56, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+html.glass-mode.dark .dh-card,
+html.glass-mode.dark .bg-card,
+html.glass-mode.dark .dh-misc-card {
+  background: rgba(26, 36, 30, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 16px 34px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+html.glass-mode.dark .dh-itile-gold { background: rgba(243, 233, 200, 0.14) !important; color: #F0D68C !important; }
+html.glass-mode.dark .dh-itile-teal { background: rgba(221, 235, 227, 0.14) !important; color: #8FE3B0 !important; }
+html.glass-mode.dark .dh-itile-rose { background: rgba(243, 233, 200, 0.14) !important; color: #F2A79E !important; }
+html.glass-mode.dark .dh-itile-blue { background: rgba(227, 234, 244, 0.14) !important; color: #A9C4E8 !important; }
+html.glass-mode.dark .dh-itile-purple { background: rgba(237, 230, 246, 0.14) !important; color: #C9B4EA !important; }
