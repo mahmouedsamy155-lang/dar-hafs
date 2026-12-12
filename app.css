@@ -813,3 +813,23 @@ main .dh-empty>div{background:#F1F4EF!important;color:#54705F!important}
  .dh-sub-row>div>div:not(.test-metrics) input{width:44px!important;min-width:44px!important;height:22px!important;min-height:22px!important;padding:0!important;font-size:11px!important;text-align:center!important;font-variant-numeric:tabular-nums!important}
  .dh-sub-row>div>div:not(.test-metrics) button{width:34px!important;min-width:34px!important;height:22px!important;min-height:22px!important;padding:0 2px!important;font-size:9px!important}
 }
+
+/* v11.76.53: class attendance - the four buttons keep their own color in both states. */
+.dh-class-att-btn.dh-class-att-present:not(.is-active){background:#e9f5ee;border-color:#a8d5b9;color:#1c6b40}
+.dh-class-att-btn.dh-class-att-absent:not(.is-active){background:#fdecea;border-color:#efb2ac;color:#a52a25}
+.dh-class-att-btn.dh-class-att-mem:not(.is-active){background:#e9f5ee;border-color:#a8d5b9;color:#1c6b40}
+.dh-class-att-btn.dh-class-att-notmem:not(.is-active){background:#fdecea;border-color:#efb2ac;color:#a52a25}
+.dh-class-att-present.is-active,.dh-class-att-mem.is-active{background:#27864e;border-color:#27864e;color:#fff}
+.dh-class-att-absent.is-active,.dh-class-att-notmem.is-active{background:#c63632;border-color:#c63632;color:#fff}
+.dark .dh-class-att-btn.dh-class-att-present:not(.is-active),.dark .dh-class-att-btn.dh-class-att-mem:not(.is-active){background:#16301f;border-color:#33684a;color:#9fe3b8}
+.dark .dh-class-att-btn.dh-class-att-absent:not(.is-active),.dark .dh-class-att-btn.dh-class-att-notmem:not(.is-active){background:#3a1917;border-color:#8c3b35;color:#ffb4ad}
+.dark .dh-class-att-present.is-active,.dark .dh-class-att-mem.is-active{background:#2f9e5f;border-color:#2f9e5f;color:#fff}
+.dark .dh-class-att-absent.is-active,.dark .dh-class-att-notmem.is-active{background:#d9413c;border-color:#d9413c;color:#fff}
+
+/* v11.76.53: class card - edit and delete side by side, and clear space above «دخول الفصل». */
+@media(max-width:639px){
+  main .dh-cc-acts{flex-direction:row!important;align-items:center!important;gap:6px!important;max-width:none!important;justify-self:end}
+  main .dh-cc-acts>button{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important}
+  main .dh-cc-sub{margin-top:2px}
+  main .dh-cc-bottom{margin-top:24px!important}
+}
