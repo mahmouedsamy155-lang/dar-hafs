@@ -2642,3 +2642,8 @@ html.glass-mode.dark .dh-itile-teal { background: rgba(221, 235, 227, 0.14) !imp
 html.glass-mode.dark .dh-itile-rose { background: rgba(243, 233, 200, 0.14) !important; color: #F2A79E !important; }
 html.glass-mode.dark .dh-itile-blue { background: rgba(227, 234, 244, 0.14) !important; color: #A9C4E8 !important; }
 html.glass-mode.dark .dh-itile-purple { background: rgba(237, 230, 246, 0.14) !important; color: #C9B4EA !important; }
+
+/* v11.76.69 — blur only where it can be seen: header, nav, sheets keep it; cards/tables/stats drop it (pixel-identical, cheaper paint) */
+main .dh-card, main .dh-table-wrap, main a.dh-stat, main .dh-card *{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
