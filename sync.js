@@ -80,18 +80,30 @@
 
   function readToken() {
     if (token && token.expires_at > Date.now() + 60000) return token;
-    try {
-      var raw = sessionStorage.getItem(TKEY);
-      if (raw) {
+    var raw = null;
+    try { raw = localStorage.getItem(TKEY); } catch (e) {}
+    if (!raw) {
+      /* one-time move of a token left in the old session store */
+      try {
+        var legacy = sessionStorage.getItem(TKEY);
+        if (legacy) { raw = legacy; localStorage.setItem(TKEY, legacy); sessionStorage.removeItem(TKEY); }
+      } catch (e) {}
+    }
+    if (raw) {
+      try {
         var t = JSON.parse(raw);
         if (t && t.access_token && t.expires_at > Date.now() + 60000) { token = t; return t; }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
     return null;
   }
   function writeToken(t) {
     token = t;
-    try { t ? sessionStorage.setItem(TKEY, JSON.stringify(t)) : sessionStorage.removeItem(TKEY); } catch (e) {}
+    try { t ? localStorage.setItem(TKEY, JSON.stringify(t)) : localStorage.removeItem(TKEY); } catch (e) {}
+    try { sessionStorage.removeItem(TKEY); } catch (e) {}
+  }
+  function savedAccount() {
+    try { return localStorage.getItem("darhafs.account") || ""; } catch (e) { return ""; }
   }
 
   function requestToken(interactive) {
@@ -349,6 +361,7 @@
 
   function signOut(silent) {
     writeToken(null);
+    if (!silent) { try { localStorage.removeItem("darhafs.account"); } catch (e) {} }
     if (timer) { clearInterval(timer); timer = null; }
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
@@ -403,16 +416,53 @@
   });
 
   var tries = 0;
+  var resumeTried = false;
+  /* quiet token refresh: no prompt, using the account already saved on this device */
+  function resumeSession() {
+    if (resumeTried || state.busy) return;
+    var savedEmail = savedAccount();
+    if (!savedEmail) return;
+    if (readToken()) return;
+    resumeTried = true;
+    set({ busy: true, error: "" });
+    requestToken(false).then(whoAmI).then(function (me) {
+      var email = (me && me.email) || "";
+      if (email.toLowerCase() !== OWNER) {
+        writeToken(null);
+        set({ status: "signed-out", busy: false, email: savedEmail, error: "", note: "" });
+        return;
+      }
+      try { localStorage.setItem("darhafs.account", email); } catch (e) {}
+      set({ status: "signed-in", email: email, name: me.name || "", busy: false, error: "", note: "" });
+      startHeartbeat();
+      doSync({ reload: false }).catch(function () {});
+    }).catch(function () {
+      /* the browser may hold the silent request back; stay signed in and retry on the first tap */
+      resumeTried = false;
+      set({ status: "signed-in", email: savedEmail, name: "", busy: false, error: "", note: "الجلسة محفوظة على الجهاز. المزامنة هتكمل لوحدها أول ما تلمس الشاشة." });
+      armResumeOnGesture();
+    });
+  }
+  function armResumeOnGesture() {
+    var once = function () {
+      document.removeEventListener("pointerdown", once, true);
+      setTimeout(resumeSession, 60);
+    };
+    document.addEventListener("pointerdown", once, true);
+  }
   function restoreAccountViewOnly() {
     if (sessionRestored) return;
     sessionRestored = true;
-    var savedEmail = "";
-    try { savedEmail = localStorage.getItem("darhafs.account") || ""; } catch (e) {}
+    var savedEmail = savedAccount();
     var savedToken = readToken();
     if (savedToken) {
       set({ status: "signed-in", email: savedEmail || OWNER, name: "", busy: false, error: "", note: "متصل. اضغط مزامنة الآن للقراءة أو التحديث." });
+      startHeartbeat();
+      armResumeOnGesture();
     } else if (savedEmail) {
-      set({ status: "signed-out", email: savedEmail, name: "", busy: false, error: "", note: "جلسة الدخول انتهت. سجّل الدخول للمزامنة عند الحاجة." });
+      set({ status: "signed-in", email: savedEmail, name: "", busy: false, error: "", note: "الجلسة محفوظة على الجهاز. المزامنة هتكمل لوحدها." });
+      armResumeOnGesture();
+      setTimeout(resumeSession, 400);
     }
   }
   (function waitStore() {
