@@ -833,3 +833,18 @@ main .dh-empty>div{background:#F1F4EF!important;color:#54705F!important}
   main .dh-cc-sub{margin-top:2px}
   main .dh-cc-bottom{margin-top:24px!important}
 }
+
+/* v11.76.54: class subscriptions row - one clean line on wide screens (name, three metrics, badge, amount, save). */
+@media(min-width:640px){
+  .dh-sub-row{display:flex!important;align-items:center;gap:14px!important;padding:6px 10px!important;min-height:44px!important;flex-wrap:nowrap!important}
+  .dh-sub-row>a{flex:1 1 auto;min-width:0;font-size:13px!important}
+  .dh-sub-row>div{flex:0 0 auto;display:flex!important;align-items:center;justify-content:flex-end;gap:14px!important;flex-wrap:nowrap!important}
+  .dh-sub-row .dh-sub-metric{flex:0 0 auto;gap:4px!important;min-width:46px}
+  .dh-sub-row>div>span{font-size:10.5px!important;line-height:1.25}
+  .dh-sub-row .dh-sub-label{font-size:10.5px!important;line-height:1.25;white-space:nowrap}
+  .dh-sub-row .dh-sub-value{font-size:13px!important;line-height:1.25}
+  .dh-sub-row .dh-chip{flex:0 0 auto;font-size:10.5px!important;padding:3px 9px!important;min-height:24px;white-space:nowrap}
+  .dh-sub-row>div>div{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+  .dh-sub-row input{width:78px!important;height:30px!important;font-size:13px!important}
+  .dh-sub-row button{height:30px!important;min-height:30px!important;padding:0 12px!important;font-size:12px!important}
+}
